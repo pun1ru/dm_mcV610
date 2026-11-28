@@ -76,7 +76,7 @@ extern Shooter_t shooterInstance;
 extern GimbalAmmoState_t gimbalAmmoState;
 
 /*--------------------------------------task 实例--------------------------------------*/
-/* 参与心跳监控的任务，值即 Monitor_Beat 的任务号，也是 systemTaskPeriodMs 的下标 */
+/* 参与心跳监控的任务，值即 Monitor 的任务号，也是 systemTaskHeartbeat 的下标 */
 typedef enum {
     SYSTEM_TASK_TRANSMIT = 0U,
     SYSTEM_TASK_UART_TRANSMIT,
@@ -87,7 +87,8 @@ typedef enum {
     SYSTEM_TASK_COUNT
 } SystemTaskId_t;
 
-extern const uint16_t systemTaskPeriodMs[SYSTEM_TASK_COUNT];
+/* 心跳令牌由 Monitor_Init 填写，任务里用 Monitor_Heartbeat / Monitor_CycleBegin / Monitor_CycleEnd */
+extern MonitorHeartbeat_t systemTaskHeartbeat[SYSTEM_TASK_COUNT];
 
 extern TaskHandle_t MonitorTaskHandle;
 extern TaskHandle_t TransmitTaskHandle;

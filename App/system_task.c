@@ -18,7 +18,18 @@
 /* 每个任务循环末尾发一次心跳 */
 static void Task_Beat(SystemTaskId_t task)
 {
-    Monitor_Beat(&systemMonitor, (uint8_t)task);
+    Monitor_Heartbeat(systemTaskHeartbeat[task]);
+}
+
+/* 周期任务统计一次循环的执行时间，不含 vTaskDelayUntil 的等待 */
+static void Task_CycleBegin(SystemTaskId_t task)
+{
+    Monitor_CycleBegin(systemTaskHeartbeat[task]);
+}
+
+static void Task_CycleEnd(SystemTaskId_t task)
+{
+    Monitor_CycleEnd(systemTaskHeartbeat[task]);
 }
 
 /*--------------------------------------基础任务--------------------------------------*/
@@ -89,7 +100,9 @@ void UartTransmitTask(void *argument)
 
     for (;;)
     {
+        Task_CycleBegin(SYSTEM_TASK_UART_TRANSMIT);
         Comm_ProcessUartTransmit();
+        Task_CycleEnd(SYSTEM_TASK_UART_TRANSMIT);
         Task_Beat(SYSTEM_TASK_UART_TRANSMIT);
         vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(TASK_UART_TRANSMIT_PERIOD_MS));
     }
@@ -114,7 +127,9 @@ void INS_Task(void *argument)
         }
 
         vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(TASK_INS_PERIOD_MS));
+        Task_CycleBegin(SYSTEM_TASK_INS);
         INS_Run(&board_ins, DWT_GetDeltaT(&last_cycle));
+        Task_CycleEnd(SYSTEM_TASK_INS);
         Task_Beat(SYSTEM_TASK_INS);
     }
 }
@@ -130,7 +145,9 @@ void GimbalTask(void *argument)
 
     for (;;)
     {
+        Task_CycleBegin(SYSTEM_TASK_GIMBAL);
         Gimbal_Run(&gimbalInstance);
+        Task_CycleEnd(SYSTEM_TASK_GIMBAL);
         Task_Beat(SYSTEM_TASK_GIMBAL);
         vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(TASK_GIMBAL_PERIOD_MS));
     }
@@ -146,7 +163,9 @@ void ShooterTask(void *argument)
 
     for (;;)
     {
+        Task_CycleBegin(SYSTEM_TASK_SHOOTER);
         Shooter_Run(&shooterInstance);
+        Task_CycleEnd(SYSTEM_TASK_SHOOTER);
         Task_Beat(SYSTEM_TASK_SHOOTER);
         vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(TASK_SHOOTER_PERIOD_MS));
     }
@@ -161,7 +180,9 @@ void StateTask(void *argument)
 
     for (;;)
     {
+        Task_CycleBegin(SYSTEM_TASK_STATE);
         GimbalAmmoState_Run(&gimbalAmmoState);
+        Task_CycleEnd(SYSTEM_TASK_STATE);
         Task_Beat(SYSTEM_TASK_STATE);
         vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(TASK_STATE_PERIOD_MS));
     }

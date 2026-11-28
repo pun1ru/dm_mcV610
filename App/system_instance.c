@@ -1,7 +1,5 @@
 #include "system_instance.h"
 
-#include "system_define.h"
-
 /*--------------------------------------通信实例--------------------------------------*/
 CanInstance_t can_instances[SYSTEM_CAN_INSTANCE_COUNT];
 QueueSetHandle_t transmit_can_queues;
@@ -32,15 +30,8 @@ Shooter_t shooterInstance;
 GimbalAmmoState_t gimbalAmmoState;
 
 /*--------------------------------------task 实例--------------------------------------*/
-/* 顺序与 SystemTaskId_t 一致 */
-const uint16_t systemTaskPeriodMs[SYSTEM_TASK_COUNT] = {
-    TASK_TRANSMIT_PERIOD_MS,
-    TASK_UART_TRANSMIT_PERIOD_MS,
-    TASK_INS_PERIOD_MS,
-    TASK_GIMBAL_PERIOD_MS,
-    TASK_STATE_PERIOD_MS,
-    TASK_SHOOTER_PERIOD_MS
-};
+/* 下标与 SystemTaskId_t 一致，注册表在 module_init.c */
+MonitorHeartbeat_t systemTaskHeartbeat[SYSTEM_TASK_COUNT];
 
 TaskHandle_t MonitorTaskHandle;
 TaskHandle_t TransmitTaskHandle;

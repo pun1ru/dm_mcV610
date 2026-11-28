@@ -6,6 +6,33 @@
 
 //每个模块的配置按外设、通信、电机、状态、参数五层写,没有就不写
 /*--------------------------------------监控--------------------------------------*/
+//超过这个时间没有心跳就判失联，取一个评估窗口的长度
+#define MONITOR_TASK_TIMEOUT_MS       TASK_MONITOR_PERIOD_MS
+
+//宏参数不能叫 period_ms，会和成员名 .period_ms 一起被替换
+#define MONITOR_TASK_ENTRY(id, task_name, handle, period)       \
+    [id] =                                                      \
+    {                                                           \
+        .name = (task_name),                                    \
+        .task_handle = &(handle),                               \
+        .period_ms = (period),                                  \
+        .timeout_ms = MONITOR_TASK_TIMEOUT_MS,                  \
+        .on_event = NULL,                                       \
+        .context = NULL,                                        \
+        .heartbeat = &systemTaskHeartbeat[id],                  \
+    }
+
+/* 必须是 static：Monitor 只保存这个表的指针，不拷贝内容 */
+static const MonitorTaskConfig_t monitorTasks[SYSTEM_TASK_COUNT] =
+{
+    MONITOR_TASK_ENTRY(SYSTEM_TASK_TRANSMIT, "transmit", TransmitTaskHandle, TASK_TRANSMIT_PERIOD_MS),
+    MONITOR_TASK_ENTRY(SYSTEM_TASK_UART_TRANSMIT, "uart_tx", UartTransmitTaskHandle, TASK_UART_TRANSMIT_PERIOD_MS),
+    MONITOR_TASK_ENTRY(SYSTEM_TASK_INS, "ins", INSTaskHandle, TASK_INS_PERIOD_MS),
+    MONITOR_TASK_ENTRY(SYSTEM_TASK_GIMBAL, "gimbal", GimbalTaskHandle, TASK_GIMBAL_PERIOD_MS),
+    MONITOR_TASK_ENTRY(SYSTEM_TASK_STATE, "state", StateTaskHandle, TASK_STATE_PERIOD_MS),
+    MONITOR_TASK_ENTRY(SYSTEM_TASK_SHOOTER, "shooter", ShooterTaskHandle, TASK_SHOOTER_PERIOD_MS),
+};
+
 static void Module_MonitorInit(void)
 {
     const MonitorConfig_t config =
@@ -15,10 +42,10 @@ static void Module_MonitorInit(void)
         {
             .sample_period_ms = TASK_MONITOR_LOOP_PERIOD_MS,
             .task_count = SYSTEM_TASK_COUNT,
-            .task_period_ms = systemTaskPeriodMs,
+            .tasks = monitorTasks,
         },
     };
-    Monitor_Init(&systemMonitor, &config);
+    (void)Monitor_Init(&systemMonitor, &config);
 }
 
 /*--------------------------------------INS--------------------------------------*/
