@@ -53,6 +53,9 @@ static void Module_MonitorInit(void)
 }
 
 /*--------------------------------------七轴臂--------------------------------------*/
+//关节数，Arm_Init 校验范围 6~7。改成 6 时要同步：删掉 J6 的 DH/零点/方向/限位/增益/电机/CAN 配置，
+//换成六轴的重力参数表（pi 24 维、beta 10 维）和 IK 权重（6 个）
+#define ARM_JOINT_NUM                 7U
 //自定义控制器，做主机
 #define ARM_ROLE                      ARM_ROLE_MASTER
 //改进DH参数表
@@ -119,7 +122,7 @@ static void Module_MonitorInit(void)
                                        (ARM_GRAVITY_EN_J6 << 6))
 
 //28 维 pi
-static const float armGravityPi[ARM_GRAVITY_PI_DIM] =
+static const float armGravityPi[ARM_GRAVITY_PI_DIM_OF(ARM_JOINT_NUM)] =
 {
     +0.0000000000f, +0.0000000000f, +0.0000000000f, +0.0000000000f,  //link0 (J0)
     -0.0004752478f, +0.0819734718f, +0.0000000000f, +0.0000000000f,  //link1 (J1)
@@ -131,7 +134,7 @@ static const float armGravityPi[ARM_GRAVITY_PI_DIM] =
 };
 //12 维基参数 beta = [h2x h2y h3x h3y h4x h4y h5x h5y h6x h6y h7x h7y]
 //来源：gravity_20261126_210025.csv，按上方嵌入式 DH 和保存的逐关节噪声做加权拟合后投影
-static const float armGravityBeta[ARM_GRAVITY_BETA_DIM] =
+static const float armGravityBeta[ARM_GRAVITY_BETA_DIM_OF(ARM_JOINT_NUM)] =
 {
     -0.0004752478f, +0.1735037239f,  //h2x, h2y
     -0.0054564876f, +0.0000482951f,  //h3x, h3y
@@ -192,6 +195,7 @@ static void Module_ArmInit(void)
         .state = {.role = ARM_ROLE, .init_state = ARM_PROTECTED},
         .param =
         {
+            .joint_count = ARM_JOINT_NUM,
             .dh =
             {
                 [ARM_J0] = ARM_DH_J0,
@@ -272,7 +276,10 @@ static void Module_ArmInit(void)
             },
         },
     };
-    Arm_Init(&armInstance, &config);
+    const bool armReady = Arm_Init(&armInstance, &config);
+
+    configASSERT(armReady);
+    (void)armReady;
 }
 
 /*--------------------------------------上位机--------------------------------------*/

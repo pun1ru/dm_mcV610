@@ -382,8 +382,8 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>../LibSE/Algorithm/Kinematics/ik_analytic.c</PathWithFileName>
-      <FilenameWithoutPath>ik_analytic.c</FilenameWithoutPath>
+      <PathWithFileName>../LibSE/Algorithm/Kinematics/ik_srs7.c</PathWithFileName>
+      <FilenameWithoutPath>ik_srs7.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
     </File>
@@ -394,8 +394,8 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>../LibSE/Algorithm/Kinematics/ik_analytic.h</PathWithFileName>
-      <FilenameWithoutPath>ik_analytic.h</FilenameWithoutPath>
+      <PathWithFileName>../LibSE/Algorithm/Kinematics/ik_srs7.h</PathWithFileName>
+      <FilenameWithoutPath>ik_srs7.h</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
     </File>

@@ -426,6 +426,16 @@
               <FilePath>../LibSE/Algorithm/Kinematics/dh.h</FilePath>
             </File>
             <File>
+              <FileName>ik_srs7.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/Algorithm/Kinematics/ik_srs7.c</FilePath>
+            </File>
+            <File>
+              <FileName>ik_srs7.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/Algorithm/Kinematics/ik_srs7.h</FilePath>
+            </File>
+            <File>
               <FileName>ik_analytic.c</FileName>
               <FileType>1</FileType>
               <FilePath>../LibSE/Algorithm/Kinematics/ik_analytic.c</FilePath>
@@ -434,6 +444,21 @@
               <FileName>ik_analytic.h</FileName>
               <FileType>5</FileType>
               <FilePath>../LibSE/Algorithm/Kinematics/ik_analytic.h</FilePath>
+            </File>
+            <File>
+              <FileName>ik_analytic6.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/Algorithm/Kinematics/ik_analytic6.c</FilePath>
+            </File>
+            <File>
+              <FileName>ik_analytic6.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/Algorithm/Kinematics/ik_analytic6.h</FilePath>
+            </File>
+            <File>
+              <FileName>kin_config.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/Algorithm/Kinematics/kin_config.h</FilePath>
             </File>
             <File>
               <FileName>ik_numeric.c</FileName>

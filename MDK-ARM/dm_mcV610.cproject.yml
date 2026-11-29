@@ -111,8 +111,13 @@ project:
         - file: ../LibSE/Algorithm/INS/Madgwick/Madgwick.h
         - file: ../LibSE/Algorithm/Kinematics/dh.c
         - file: ../LibSE/Algorithm/Kinematics/dh.h
+        - file: ../LibSE/Algorithm/Kinematics/ik_srs7.c
+        - file: ../LibSE/Algorithm/Kinematics/ik_srs7.h
         - file: ../LibSE/Algorithm/Kinematics/ik_analytic.c
         - file: ../LibSE/Algorithm/Kinematics/ik_analytic.h
+        - file: ../LibSE/Algorithm/Kinematics/ik_analytic6.c
+        - file: ../LibSE/Algorithm/Kinematics/ik_analytic6.h
+        - file: ../LibSE/Algorithm/Kinematics/kin_config.h
         - file: ../LibSE/Algorithm/Kinematics/ik_numeric.c
         - file: ../LibSE/Algorithm/Kinematics/ik_numeric.h
         - file: ../LibSE/Algorithm/Math/algorism.c
