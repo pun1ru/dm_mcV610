@@ -120,6 +120,10 @@ project:
         - file: ../LibSE/Algorithm/Kinematics/kin_config.h
         - file: ../LibSE/Algorithm/Kinematics/ik_numeric.c
         - file: ../LibSE/Algorithm/Kinematics/ik_numeric.h
+        - file: ../LibSE/Algorithm/Kinematics/traj_joint.c
+        - file: ../LibSE/Algorithm/Kinematics/traj_joint.h
+        - file: ../LibSE/Algorithm/Kinematics/traj_cartesian.c
+        - file: ../LibSE/Algorithm/Kinematics/traj_cartesian.h
         - file: ../LibSE/Algorithm/Math/algorism.c
         - file: ../LibSE/Algorithm/Math/algorism.h
         - file: ../LibSE/Algorithm/Math/arm_matrix.h

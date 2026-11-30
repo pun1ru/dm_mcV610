@@ -95,13 +95,13 @@ static void Module_MonitorInit(void)
 
 //关节 PID 参数，单位 deg -> N*m，阻抗用PD
 //每行：kp, ki, kd, d_alpha, sum_error_max, output_max, total_output_max，单位 deg -> N*m
-#define ARM_GAIN_J0                   {0.1f, 0.0f, 1.2f, 0.90f, 0.0f, 1.2f, 1.2f}
-#define ARM_GAIN_J1                   {0.5f, 0.0f, 3.0f, 0.90f, 0.0f, 2.5f, 2.5f}
+#define ARM_GAIN_J0                   {0.1f, 0.0f, 1.2f, 0.80f, 0.0f, 1.2f, 1.2f}
+#define ARM_GAIN_J1                   {0.4f, 0.0f, 5.0f, 0.80f, 0.0f, 2.5f, 2.5f}
 #define ARM_GAIN_J2                   {0.03f, 0.0f, 0.5f, 0.90f, 0.0f, 0.5f, 0.5f}
 #define ARM_GAIN_J3                   {0.2f, 0.0f, 3.0f, 0.0f, 0.0f, 0.6f, 0.6f}
-#define ARM_GAIN_J4                   {0.007f, 0.0f, 0.15f, 0.0f, 0.0f, 0.25f, 0.25f}
+#define ARM_GAIN_J4                   {0.010f, 0.0f, 0.15f, 0.0f, 0.0f, 0.25f, 0.25f}
 #define ARM_GAIN_J5                   {0.007f, 0.0f, 0.15f, 0.0f, 0.0f, 0.2f, 0.2f}
-#define ARM_GAIN_J6                   {0.001f, 0.0f, 0.01f, 0.0f, 0.0f, 0.05f, 0.05f}
+#define ARM_GAIN_J6                   {0.003f, 0.0f, 0.012f, 0.0f, 0.0f, 0.05f, 0.05f}
 
 //重力补偿
 #define ARM_GRAVITY_ENABLE            1U        //0：不计算，也不会有任何前馈
@@ -157,6 +157,14 @@ static const float armGravityBeta[ARM_GRAVITY_BETA_DIM_OF(ARM_JOINT_NUM)] =
 #define ARM_IK_MAX_LIMIT_PASSES       4         //关节越位最大次数
 #define ARM_IK_MAX_LEAD_DEG           1000.0      //指令领先实测角的上限，why这个意思是就是慢慢跟防止跳变？，直接算呢
 #define ARM_IK_WEIGHT                 {1.0f, 1.0f, 1.0f, 1.0f, 0.5f, 0.5f, 0.5f}  //关节权重，越大越不愿动
+
+//ARM_TRAJ：总耗时 T（秒，所有关节共用，峰值速度 = 1.5 * 该关节位移 / T）和更新周期（必须与 Arm 任务周期一致，当前 2 ms）
+#define ARM_TRAJ_DURATION_S           2.0f
+#define ARM_TRAJ_CYCLE_S              0.002f
+//ARM_TRAJ 各关节最大角速度 deg/s，J0..J6 顺序；实际 T = max(ARM_TRAJ_DURATION_S, 各关节 1.5*位移/该值)。
+#define ARM_TRAJ_MAX_VEL_DPS          {60.0f, 60.0f, 60.0f, 60.0f, 90.0f, 90.0f, 90.0f}
+//ARM_TRAJ / ARM_TRAJ_CART 的测试终点，J0..J6 顺序，单位 deg，按单圈绝对角解释；笛卡尔终点位姿由它按 DH 表正解得到
+#define ARM_TRAJ_END_ABS_DEG          {7.251f, 27.411f, 4.395f, -102.015f, 3.241f, 49.790f, 55.558f}
 
 //J0~J3 在 CAN1，J4~J6 在 CAN2，反馈在 Arm_Init 里绑到对应 CAN
 static void Module_ArmInit(void)
@@ -274,6 +282,10 @@ static void Module_ArmInit(void)
                 },
                 .weight = ARM_IK_WEIGHT,
             },
+            .traj_duration_s = ARM_TRAJ_DURATION_S,
+            .traj_cycle_s = ARM_TRAJ_CYCLE_S,
+            .traj_max_vel_dps = ARM_TRAJ_MAX_VEL_DPS,
+            .traj_end_abs_deg = ARM_TRAJ_END_ABS_DEG,
         },
     };
     const bool armReady = Arm_Init(&armInstance, &config);

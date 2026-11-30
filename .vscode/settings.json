@@ -10,6 +10,7 @@
     "*.h": "c"
   },
     "emberprobe.sampleFrequencyHz": 5,
-    "emberprobe.adapterSpeedKhz": 100,
+    "emberprobe.cmsisDapQuirk": "enable",
+    "emberprobe.adapterSpeedKhz": 1000,
     "emberprobe.samplingAdapterSpeedKhz": 100
 }

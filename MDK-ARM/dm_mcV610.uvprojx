@@ -471,6 +471,26 @@
               <FilePath>../LibSE/Algorithm/Kinematics/ik_numeric.h</FilePath>
             </File>
             <File>
+              <FileName>traj_joint.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/Algorithm/Kinematics/traj_joint.c</FilePath>
+            </File>
+            <File>
+              <FileName>traj_joint.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/Algorithm/Kinematics/traj_joint.h</FilePath>
+            </File>
+            <File>
+              <FileName>traj_cartesian.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/Algorithm/Kinematics/traj_cartesian.c</FilePath>
+            </File>
+            <File>
+              <FileName>traj_cartesian.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/Algorithm/Kinematics/traj_cartesian.h</FilePath>
+            </File>
+            <File>
               <FileName>algorism.c</FileName>
               <FileType>1</FileType>
               <FilePath>../LibSE/Algorithm/Math/algorism.c</FilePath>
