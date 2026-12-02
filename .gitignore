@@ -10,3 +10,4 @@
 .openocd/
 openocd*.log
 *.openocd.log
+.agents/.emberprobe-stage-*/
