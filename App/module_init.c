@@ -107,10 +107,10 @@ static void Module_MonitorInit(void)
 //初始全 0：输出恒为 0，使能后也不出力矩，整定后再填
 #define ARM_GAIN_J0                   {0.2f, 0.0f, 2.0f, 0.0f, 0.0f, 4.0f, 4.0f}
 #define ARM_GAIN_J1                   {1.1f, 0.0f, 11.0f, 0.0f, 0.0f, 20.0f, 20.0f}
-#define ARM_GAIN_J2                   {0.8f, 0.0f, 8.0f, 0.0f, 0.0f, 8.0f, 8.0f}
-#define ARM_GAIN_J3                   {0.1f, 0.0f, 1.0f, 0.0f, 0.0f, 4.0f, 4.0f}
-#define ARM_GAIN_J4                   {0.05f, 0.0f, 0.5f, 0.0f, 0.0f, 2.0f, 2.0f}
-#define ARM_GAIN_J5                   {0.05f, 0.0f, 0.5f, 0.0f, 0.0f, 2.0f, 2.0f}
+#define ARM_GAIN_J2                   {0.9f, 0.0f, 9.0f, 0.0f, 0.0f, 10.0f, 10.0f}
+#define ARM_GAIN_J3                   {0.15f, 0.0f, 1.5f, 0.0f, 0.0f, 4.0f, 4.0f}
+#define ARM_GAIN_J4                   {0.1f, 0.0f, 1.0f, 0.0f, 0.0f, 2.0f, 2.0f}
+#define ARM_GAIN_J5                   {0.1f, 0.0f, 1.0f, 0.0f, 0.0f, 2.0f, 2.0f}
 
 //重力补偿：六轴臂的参数还没辨识，先全关，参数表全 0
 #define ARM_GRAVITY_ENABLE            1U        //0：不计算，也不会有任何前馈
