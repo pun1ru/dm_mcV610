@@ -6,6 +6,7 @@
 #include "arm.h"
 #include "host.h"
 #include "LKMotor.h"
+#include "RSMotor.h"
 #include "RMMotor.h"
 #include "monitor.h"
 #include "queue.h"

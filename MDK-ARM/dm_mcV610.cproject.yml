@@ -25,6 +25,7 @@ project:
         - ../LibSE/Drivers/Motor
         - ../LibSE/Drivers/Motor/DMMotor
         - ../LibSE/Drivers/Motor/LKMotor
+        - ../LibSE/Drivers/Motor/RSMotor
         - ../LibSE/Drivers/Motor/RMMotor
         - ../LibSE/Algorithm/Math
         - ../LibSE/Algorithm/Control/PID
@@ -162,6 +163,8 @@ project:
         - file: ../LibSE/Drivers/Motor/DMMotor/DMMotor.h
         - file: ../LibSE/Drivers/Motor/LKMotor/LKMotor.c
         - file: ../LibSE/Drivers/Motor/LKMotor/LKMotor.h
+        - file: ../LibSE/Drivers/Motor/RSMotor/RSMotor.c
+        - file: ../LibSE/Drivers/Motor/RSMotor/RSMotor.h
         - file: ../LibSE/Drivers/Motor/RMMotor/RMMotor.c
         - file: ../LibSE/Drivers/Motor/RMMotor/RMMotor.h
         - file: ../LibSE/Drivers/RC/DT7/dt7_remote_driver.c

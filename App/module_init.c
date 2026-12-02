@@ -66,6 +66,15 @@ static void Module_MonitorInit(void)
 #define ARM_DH_J4                     {90.0f, 0.0f, 0.1f, 0.0f}
 #define ARM_DH_J5                     {90.0f, 0.0f, 0.0f, 0.0f}
 #define ARM_DH_J6                     {90.0f, 0.0f, 0.0f, 0.0f}
+//DH 末端 -> TCP。TCP 原点位于 W 点沿末端 z 轴反向 0.045 m；
+//x 轴取末端 z 轴，y 轴取 J5 零位方向（末端 y 轴），z 轴由右手系 X×Y 确定
+#define ARM_END_TO_TCP                \
+    {                                 \
+        {0.0f, 0.0f, -1.0f, 0.0f},    \
+        {0.0f, 1.0f, 0.0f, 0.0f},     \
+        {1.0f, 0.0f, 0.0f, -0.045f},  \
+        {0.0f, 0.0f, 0.0f, 1.0f},     \
+    }
 //根据你定义的坐标系的编码器零点，默认为x轴朝向一致的编码器值
 #define ARM_ZERO_J0                   4108U
 #define ARM_ZERO_J1                   19268U
@@ -204,6 +213,7 @@ static void Module_ArmInit(void)
         .param =
         {
             .joint_count = ARM_JOINT_NUM,
+            .end_to_tcp = ARM_END_TO_TCP,
             .dh =
             {
                 [ARM_J0] = ARM_DH_J0,
@@ -282,10 +292,13 @@ static void Module_ArmInit(void)
                 },
                 .weight = ARM_IK_WEIGHT,
             },
-            .traj_duration_s = ARM_TRAJ_DURATION_S,
-            .traj_cycle_s = ARM_TRAJ_CYCLE_S,
-            .traj_max_vel_dps = ARM_TRAJ_MAX_VEL_DPS,
-            .traj_end_abs_deg = ARM_TRAJ_END_ABS_DEG,
+            .traj =
+            {
+                .duration_s = ARM_TRAJ_DURATION_S,
+                .cycle_s = ARM_TRAJ_CYCLE_S,
+                .max_vel_dps = ARM_TRAJ_MAX_VEL_DPS,
+                .end_abs_deg = ARM_TRAJ_END_ABS_DEG,
+            },
         },
     };
     const bool armReady = Arm_Init(&armInstance, &config);
