@@ -96,41 +96,59 @@ static void Module_MonitorInit(void)
 //注意：J0、J3、J4、J5 的区间超出 (-180, 180]，与 arm.h 里“限位区间落在单圈内”的约定不符，
 //电机角到关节角处理完、差速腕确定后要重新定
 #define ARM_LIMIT_J0                  {(-360.5f), 360.5f}
-#define ARM_LIMIT_J1                  {2.0f, 98.0f}
-#define ARM_LIMIT_J2                  {2.0f, 160.0f}
-#define ARM_LIMIT_J3                  {(-720.0f), 720.0f}
-#define ARM_LIMIT_J4                  {(-720.0f), 720.0f}
-#define ARM_LIMIT_J5                  {(-540.0f), 540.0f}
+#define ARM_LIMIT_J1                  {(-173.0f), (-80.0f)}
+#define ARM_LIMIT_J2                  {(-92.0f), 74.0f}
+#define ARM_LIMIT_J3                  {(-180.0f), 180.0f}
+#define ARM_LIMIT_J4                  {(-90.0f), 90.0f}
+#define ARM_LIMIT_J5                  {(-180.0f), 180.0f}
 //关节速度限制 待加
 
 //关节 PID 参数，每行：kp, ki, kd, d_alpha, sum_error_max, output_max, total_output_max，单位 deg -> N*m
 //初始全 0：输出恒为 0，使能后也不出力矩，整定后再填
-#define ARM_GAIN_J0                   {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
-#define ARM_GAIN_J1                   {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
-#define ARM_GAIN_J2                   {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
-#define ARM_GAIN_J3                   {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
-#define ARM_GAIN_J4                   {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
-#define ARM_GAIN_J5                   {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
+#define ARM_GAIN_J0                   {0.2f, 0.0f, 2.0f, 0.0f, 0.0f, 4.0f, 4.0f}
+#define ARM_GAIN_J1                   {1.1f, 0.0f, 11.0f, 0.0f, 0.0f, 20.0f, 20.0f}
+#define ARM_GAIN_J2                   {0.8f, 0.0f, 8.0f, 0.0f, 0.0f, 8.0f, 8.0f}
+#define ARM_GAIN_J3                   {0.1f, 0.0f, 1.0f, 0.0f, 0.0f, 4.0f, 4.0f}
+#define ARM_GAIN_J4                   {0.05f, 0.0f, 0.5f, 0.0f, 0.0f, 2.0f, 2.0f}
+#define ARM_GAIN_J5                   {0.05f, 0.0f, 0.5f, 0.0f, 0.0f, 2.0f, 2.0f}
 
 //重力补偿：六轴臂的参数还没辨识，先全关，参数表全 0
-#define ARM_GRAVITY_ENABLE            0U        //0：不计算，也不会有任何前馈
+#define ARM_GRAVITY_ENABLE            1U        //0：不计算，也不会有任何前馈
 #define ARM_GRAVITY_USE_BETA          1U        //1：用 beta（正式控制）；0：用 pi（核对用）
 //前馈符号相对 dU/dq：+1 同号；若实测悬停时关节往重力方向塌，把它改成 -1（只在 Arm_GravityUpdate 里乘一次）
 #define ARM_GRAVITY_SIGN              1
 #define ARM_GRAVITY_G                 9.81f
 //各轴单独开关：1 = 该轴叠加重力前馈
 #define ARM_GRAVITY_EN_J0             0U
-#define ARM_GRAVITY_EN_J1             0U
-#define ARM_GRAVITY_EN_J2             0U
+#define ARM_GRAVITY_EN_J1             1U
+#define ARM_GRAVITY_EN_J2             1U
 #define ARM_GRAVITY_EN_J3             0U
 #define ARM_GRAVITY_EN_J4             0U
 #define ARM_GRAVITY_EN_J5             0U
 #define ARM_GRAVITY_JOINT_MASK        ((ARM_GRAVITY_EN_J0 << 0) | (ARM_GRAVITY_EN_J1 << 1) | (ARM_GRAVITY_EN_J2 << 2) | \
                                        (ARM_GRAVITY_EN_J3 << 3) | (ARM_GRAVITY_EN_J4 << 4) | (ARM_GRAVITY_EN_J5 << 5))
 
-//六轴 pi 24 维、beta 10 维，辨识完成前全 0
-static const float armGravityPi[ARM_GRAVITY_PI_DIM_OF(ARM_JOINT_NUM)] = {0.0f};
-static const float armGravityBeta[ARM_GRAVITY_BETA_DIM_OF(ARM_JOINT_NUM)] = {0.0f};
+//六轴 pi 24 维、beta 10 维，来自 gravity_20261203_*.csv 三个文件拟合：
+//  剔除 J1 距限位 <5° 的点（q1 取 [-168, -85]，78 个位姿），只用 J1/J2 行做噪声加权最小二乘，rcond=1e-3，秩 10
+//  J1/J2 拟合 RMSE 0.380 / 0.250 N*m；pi 为最小范数解（不是物理质量），与 beta 等价，仅用于 USE_BETA=0 核对
+//  J1 限位 5° 以内属于外推区，补偿不可信；J3~J5 腕部参数辨识精度差，只在 J1/J2 补偿时间接起作用
+//pi 每连杆 [m*cx, m*cy, m*cz, m]
+static const float armGravityPi[ARM_GRAVITY_PI_DIM_OF(ARM_JOINT_NUM)] = {
+    0.0f, 0.0f, 0.0f, 0.0f,                                      //link0
+    1.01429873f, -0.0280026298f, 0.0f, 0.0f,                     //link1
+    0.0408620507f, 0.100246267f, 0.0f, 0.365147542f,             //link2
+    0.00184132678f, -0.00124296332f, 0.100246267f, 0.40275015f,  //link3
+    0.00416227519f, 0.00368125515f, 0.00124296332f, 0.40275015f, //link4
+    -0.0081297544f, 0.00413630377f, 0.00368125515f, 0.40275015f, //link5
+};
+//beta 顺序对应 ARM_GRAVITY_BETA_SEL = {4,5,8,9,12,13,16,17,20,21}，即 link1~5 的 [m*cx, m*cy]
+static const float armGravityBeta[ARM_GRAVITY_BETA_DIM_OF(ARM_JOINT_NUM)] = {
+    1.580722f, -0.0280026298f,       //link1
+    0.0650270597f, 0.643860036f,     //link2
+    0.00184132678f, -0.00248592663f, //link3
+    0.00416227519f, 0.00736251029f,  //link4
+    -0.0081297544f, 0.00413630377f,  //link5
+};
 
 //数值逆解
 #define ARM_IK_DAMPING                0.03      //阻尼参数，越大越不容易发散，但收敛慢
