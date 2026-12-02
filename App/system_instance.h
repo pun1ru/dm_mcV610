@@ -49,16 +49,14 @@ extern RC_Remote_t rc_receiver;
 /*--------------------------------------ipc 实例--------------------------------------*/
 
 /*--------------------------------------电机实例--------------------------------------*/
-/* 七轴臂 J0~J6：J0~J3 在 CAN1，J4~J6 在 CAN2；GM6020 按 ID 段分组，1~4 一组、5~7 一组 */
-extern RMMotorGroup_t armRmGroupLow;
-extern RMMotorGroup_t armRmGroupHigh;
-extern RMMotor_t armJ0Motor;    /* GM6020 */
-extern DMMotor_t armJ1Motor;    /* DM-J4310 */
-extern RMMotor_t armJ2Motor;    /* GM6020 */
-extern DMMotor_t armJ3Motor;    /* DM-J4310 */
-extern LKMotor_t armJ4Motor;    /* after swap: MF4015 */
-extern LKMotor_t armJ5Motor;    /* MF4015 */
-extern LKMotor_t armJ6Motor;    /* after swap: MF4005 */
+/* 六轴臂 J0~J5：J0 在 CAN3，J1~J2 在 CAN2，J3~J5 在 CAN1 */
+extern LKMotor_t armJ0Motor;    /* 大 Yaw，MG8016-i6 */
+extern RSMotor_t armJ1Motor;    /* 大 Pitch，RS04 */
+extern RSMotor_t armJ2Motor;    /* 小 Pitch，RS03 */
+extern DMMotor_t armJ3Motor;    /* RollB，DM-J4340 */
+extern DMMotor_t armJ4Motor;    /* PitchF，DM-J4310 */
+extern DMMotor_t armJ5Motor;    /* RollF，DM-J4310 */
+extern DMMotor_t armGripperMotor; /* TCP 夹爪，DM-J4310 */
 
 /*--------------------------------------模块实例--------------------------------------*/
 extern Monitor_t systemMonitor;

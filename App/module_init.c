@@ -52,106 +52,85 @@ static void Module_MonitorInit(void)
     configASSERT(Monitor_Init(&systemMonitor, &config) == pdPASS);
 }
 
-/*--------------------------------------七轴臂--------------------------------------*/
-//关节数，Arm_Init 校验范围 6~7。改成 6 时要同步：删掉 J6 的 DH/零点/方向/限位/增益/电机/CAN 配置，
-//换成六轴的重力参数表（pi 24 维、beta 10 维）和 IK 权重（6 个）
-#define ARM_JOINT_NUM                 7U
-//自定义控制器，做主机
-#define ARM_ROLE                      ARM_ROLE_MASTER
-//改进DH参数表
-#define ARM_DH_J0                     {0.0f, 0.0f, 0.0626f, 0.0f}
-#define ARM_DH_J1                     {90.0f, 0.0f, 0.0f, 0.0f}
-#define ARM_DH_J2                     {90.0f, 0.0f, -0.148f, 0.0f}
-#define ARM_DH_J3                     {90.0f, 0.0f, 0.0f, 0.0f}
-#define ARM_DH_J4                     {90.0f, 0.0f, 0.1f, 0.0f}
-#define ARM_DH_J5                     {90.0f, 0.0f, 0.0f, 0.0f}
-#define ARM_DH_J6                     {90.0f, 0.0f, 0.0f, 0.0f}
-//DH 末端 -> TCP。TCP 原点位于 W 点沿末端 z 轴反向 0.045 m；
-//x 轴取末端 z 轴，y 轴取 J5 零位方向（末端 y 轴），z 轴由右手系 X×Y 确定
+/*--------------------------------------六轴臂--------------------------------------*/
+#define ARM_JOINT_NUM                 6U
+//六轴臂作为被控的从机，接收主机（自定义控制器）遥控
+//初始状态仍为 ARM_PROTECTED，进入其它状态由上位机/遥控切换
+#define ARM_ROLE                      ARM_ROLE_SERVANT
+//DH 参数表抄自老工程 engineer26orangemaster 的 BSP/Inc/robotic.h（改进 DH，PUMA 型，mm -> m）
+//格式 {alpha(i-1)_deg, a(i-1)_m, d(i)_m, theta_offset_deg}
+//老工程 robotic.h 里 error1..6 = {0,162,-90,0,0,0} 从未被引用，这里 theta 偏置全部取 0
+//J0 在关节坐标系中取反（J0 = -(电机角 - 零点)）。
+#define ARM_DH_J0                     {0.0f, 0.0f, 0.0f, 0.0f}
+#define ARM_DH_J1                     {-90.0f, 0.0f, 0.0f, 0.0f}
+#define ARM_DH_J2                     {0.0f, 0.36f, 0.0f, 0.0f}
+#define ARM_DH_J3                     {-90.0f, 0.02f, 0.36695f, 0.0f}
+#define ARM_DH_J4                     {90.0f, 0.0f, 0.0f, 0.0f}
+#define ARM_DH_J5                     {-90.0f, 0.0f, 0.0f, 0.0f}
+//DH 末端 -> TCP，抄自老工程 engineer26orangemaster：TCP = 法兰位置 + 法兰 z 轴 * 106.45 mm，姿态不变
+//（Motion_fsq.c 的 offset_z、Motion_Motor.c 的 TCP_Z_OFFSET），mm -> m
 #define ARM_END_TO_TCP                \
     {                                 \
-        {0.0f, 0.0f, -1.0f, 0.0f},    \
-        {0.0f, 1.0f, 0.0f, 0.0f},     \
-        {1.0f, 0.0f, 0.0f, -0.045f},  \
+        {0.0f, 0.0f, 1.0f, 0.0f},     \
+        {0.0f, -1.0f, 0.0f, 0.0f},    \
+        {1.0f, 0.0f, 0.0f, 0.10645f}, \
         {0.0f, 0.0f, 0.0f, 1.0f},     \
     }
-//根据你定义的坐标系的编码器零点，默认为x轴朝向一致的编码器值
-#define ARM_ZERO_J0                   4108U
-#define ARM_ZERO_J1                   19268U
-#define ARM_ZERO_J2                   6740U
-#define ARM_ZERO_J3                   21635U
-#define ARM_ZERO_J4                   36500U    // J4/J6 对调后重新标定（2026-11-01）
-#define ARM_ZERO_J5                   32676U
-#define ARM_ZERO_J6                   52365U    // J4/J6 对调后重新标定（2026-11-01）
-//关节 +q 方向相对编码器计数方向的符号：+1 正向转编码器增大
-//只影响观测角的正负
-#define ARM_DIRECTION_J0              1
+//软件零点，单位随电机类型不同，必须与 motor_init.c 里的 ARM_Jx_ZERO_POINT 一致
+//当前值来自实机标定。
+#define ARM_ZERO_J0                   51003U
+#define ARM_ZERO_J1                   40956U
+#define ARM_ZERO_J2                   36118U
+#define ARM_ZERO_J3                   65139U
+#define ARM_ZERO_J4                   31785U
+#define ARM_ZERO_J5                   55087U
+//关节 +q 方向相对编码器计数方向的符号：+1 编码器增大，-1 编码器减小。
+//只影响 Arm 层观测角的正负，不改变驱动层力矩/电机的 inverse。
+#define ARM_DIRECTION_J0              (-1)
 #define ARM_DIRECTION_J1              1
 #define ARM_DIRECTION_J2              (-1)
 #define ARM_DIRECTION_J3              1
-#define ARM_DIRECTION_J4              1         // 对调后沿用原 J4 关节的方向，实机未复核
-#define ARM_DIRECTION_J5              1
-#define ARM_DIRECTION_J6              (-1)      // 对调后沿用原 J6 关节的方向，实机未复核
-//关节工作区间
-#define ARM_LIMIT_J0                  {(-90.0f), 90.0f}
-#define ARM_LIMIT_J1                  {(-20.0f), 175.0f}
-#define ARM_LIMIT_J2                  {(-175.0f), 175.0f}
-#define ARM_LIMIT_J3                  {(-110.0f), 110.0f}
-#define ARM_LIMIT_J4                  {(-175.0f), 175.0f}
-#define ARM_LIMIT_J5                  {(-120.0f), 70.0f}
-#define ARM_LIMIT_J6                  {(-175.0f), 175.0f}
+#define ARM_DIRECTION_J4              (-1)
+#define ARM_DIRECTION_J5              (-1)
+//关节工作区间，取自老工程 MotortypeRegister 的 MAX_angle / MIN_angle（相对 InitAngle 的角度，零点已对到 InitAngle）
+//注意：J0、J3、J4、J5 的区间超出 (-180, 180]，与 arm.h 里“限位区间落在单圈内”的约定不符，
+//电机角到关节角处理完、差速腕确定后要重新定
+#define ARM_LIMIT_J0                  {(-360.5f), 360.5f}
+#define ARM_LIMIT_J1                  {2.0f, 98.0f}
+#define ARM_LIMIT_J2                  {2.0f, 160.0f}
+#define ARM_LIMIT_J3                  {(-720.0f), 720.0f}
+#define ARM_LIMIT_J4                  {(-720.0f), 720.0f}
+#define ARM_LIMIT_J5                  {(-540.0f), 540.0f}
 //关节速度限制 待加
 
-//关节 PID 参数，单位 deg -> N*m，阻抗用PD
-//每行：kp, ki, kd, d_alpha, sum_error_max, output_max, total_output_max，单位 deg -> N*m
-#define ARM_GAIN_J0                   {0.1f, 0.0f, 1.2f, 0.80f, 0.0f, 1.2f, 1.2f}
-#define ARM_GAIN_J1                   {0.4f, 0.0f, 5.0f, 0.80f, 0.0f, 2.5f, 2.5f}
-#define ARM_GAIN_J2                   {0.03f, 0.0f, 0.5f, 0.90f, 0.0f, 0.5f, 0.5f}
-#define ARM_GAIN_J3                   {0.2f, 0.0f, 3.0f, 0.0f, 0.0f, 0.6f, 0.6f}
-#define ARM_GAIN_J4                   {0.010f, 0.0f, 0.15f, 0.0f, 0.0f, 0.25f, 0.25f}
-#define ARM_GAIN_J5                   {0.007f, 0.0f, 0.15f, 0.0f, 0.0f, 0.2f, 0.2f}
-#define ARM_GAIN_J6                   {0.003f, 0.0f, 0.012f, 0.0f, 0.0f, 0.05f, 0.05f}
+//关节 PID 参数，每行：kp, ki, kd, d_alpha, sum_error_max, output_max, total_output_max，单位 deg -> N*m
+//初始全 0：输出恒为 0，使能后也不出力矩，整定后再填
+#define ARM_GAIN_J0                   {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
+#define ARM_GAIN_J1                   {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
+#define ARM_GAIN_J2                   {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
+#define ARM_GAIN_J3                   {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
+#define ARM_GAIN_J4                   {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
+#define ARM_GAIN_J5                   {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
 
-//重力补偿
-#define ARM_GRAVITY_ENABLE            1U        //0：不计算，也不会有任何前馈
-#define ARM_GRAVITY_USE_BETA          1U        //1：用 12 维 beta（正式控制）；0：用 28 维 pi（核对用）
+//重力补偿：六轴臂的参数还没辨识，先全关，参数表全 0
+#define ARM_GRAVITY_ENABLE            0U        //0：不计算，也不会有任何前馈
+#define ARM_GRAVITY_USE_BETA          1U        //1：用 beta（正式控制）；0：用 pi（核对用）
 //前馈符号相对 dU/dq：+1 同号；若实测悬停时关节往重力方向塌，把它改成 -1（只在 Arm_GravityUpdate 里乘一次）
 #define ARM_GRAVITY_SIGN              1
 #define ARM_GRAVITY_G                 9.81f
 //各轴单独开关：1 = 该轴叠加重力前馈
 #define ARM_GRAVITY_EN_J0             0U
-#define ARM_GRAVITY_EN_J1             1U
-#define ARM_GRAVITY_EN_J2             1U
-#define ARM_GRAVITY_EN_J3             1U
-#define ARM_GRAVITY_EN_J4             1U
-#define ARM_GRAVITY_EN_J5             1U
-#define ARM_GRAVITY_EN_J6             1U
+#define ARM_GRAVITY_EN_J1             0U
+#define ARM_GRAVITY_EN_J2             0U
+#define ARM_GRAVITY_EN_J3             0U
+#define ARM_GRAVITY_EN_J4             0U
+#define ARM_GRAVITY_EN_J5             0U
 #define ARM_GRAVITY_JOINT_MASK        ((ARM_GRAVITY_EN_J0 << 0) | (ARM_GRAVITY_EN_J1 << 1) | (ARM_GRAVITY_EN_J2 << 2) | \
-                                       (ARM_GRAVITY_EN_J3 << 3) | (ARM_GRAVITY_EN_J4 << 4) | (ARM_GRAVITY_EN_J5 << 5) | \
-                                       (ARM_GRAVITY_EN_J6 << 6))
+                                       (ARM_GRAVITY_EN_J3 << 3) | (ARM_GRAVITY_EN_J4 << 4) | (ARM_GRAVITY_EN_J5 << 5))
 
-//28 维 pi
-static const float armGravityPi[ARM_GRAVITY_PI_DIM_OF(ARM_JOINT_NUM)] =
-{
-    +0.0000000000f, +0.0000000000f, +0.0000000000f, +0.0000000000f,  //link0 (J0)
-    -0.0004752478f, +0.0819734718f, +0.0000000000f, +0.0000000000f,  //link1 (J1)
-    -0.0054564876f, +0.0000241475f, -0.0819734718f, +0.0121320738f,  //link2 (J2)
-    +0.0006196353f, -0.0130415714f, -0.0000241475f, +0.0121320738f,  //link3 (J3)
-    -0.0003754912f, +0.0002746489f, +0.0130415714f, +0.0134362310f,  //link4 (J4)
-    +0.0004932583f, +0.0030319493f, -0.0002746489f, +0.0134362310f,  //link5 (J5)
-    -0.0001107794f, +0.0001979887f, -0.0030319493f, +0.0134362310f,  //link6 (J6)
-};
-//12 维基参数 beta = [h2x h2y h3x h3y h4x h4y h5x h5y h6x h6y h7x h7y]
-//来源：gravity_20261126_210025.csv，按上方嵌入式 DH 和保存的逐关节噪声做加权拟合后投影
-static const float armGravityBeta[ARM_GRAVITY_BETA_DIM_OF(ARM_JOINT_NUM)] =
-{
-    -0.0004752478f, +0.1735037239f,  //h2x, h2y
-    -0.0054564876f, +0.0000482951f,  //h3x, h3y
-    +0.0006196353f, -0.0301140122f,  //h4x, h4y
-    -0.0003754912f, +0.0005492978f,  //h5x, h5y
-    +0.0004932583f, +0.0060638986f,  //h6x, h6y
-    -0.0001107794f, +0.0001979887f,  //h7x, h7y
-};
+//六轴 pi 24 维、beta 10 维，辨识完成前全 0
+static const float armGravityPi[ARM_GRAVITY_PI_DIM_OF(ARM_JOINT_NUM)] = {0.0f};
+static const float armGravityBeta[ARM_GRAVITY_BETA_DIM_OF(ARM_JOINT_NUM)] = {0.0f};
 
 //数值逆解
 #define ARM_IK_DAMPING                0.03      //阻尼参数，越大越不容易发散，但收敛慢
@@ -164,22 +143,24 @@ static const float armGravityBeta[ARM_GRAVITY_BETA_DIM_OF(ARM_JOINT_NUM)] =
 #define ARM_IK_CONVERGED_POS_M        5e-4      //位置收敛误差
 #define ARM_IK_CONVERGED_ROT_RAD      2e-3      //姿态收敛误差
 #define ARM_IK_MAX_LIMIT_PASSES       4         //关节越位最大次数
-#define ARM_IK_MAX_LEAD_DEG           1000.0      //指令领先实测角的上限，why这个意思是就是慢慢跟防止跳变？，直接算呢
-#define ARM_IK_WEIGHT                 {1.0f, 1.0f, 1.0f, 1.0f, 0.5f, 0.5f, 0.5f}  //关节权重，越大越不愿动
+#define ARM_IK_MAX_LEAD_DEG           1000.0    //指令领先实测角的上限
+#define ARM_IK_WEIGHT                 {1.0f, 1.0f, 1.0f, 1.0f, 0.5f, 0.5f}  //关节权重，越大越不愿动
 
 //ARM_TRAJ：总耗时 T（秒，所有关节共用，峰值速度 = 1.5 * 该关节位移 / T）和更新周期（必须与 Arm 任务周期一致，当前 2 ms）
 #define ARM_TRAJ_DURATION_S           2.0f
 #define ARM_TRAJ_CYCLE_S              0.002f
-//ARM_TRAJ 各关节最大角速度 deg/s，J0..J6 顺序；实际 T = max(ARM_TRAJ_DURATION_S, 各关节 1.5*位移/该值)。
-#define ARM_TRAJ_MAX_VEL_DPS          {60.0f, 60.0f, 60.0f, 60.0f, 90.0f, 90.0f, 90.0f}
-//ARM_TRAJ / ARM_TRAJ_CART 的测试终点，J0..J6 顺序，单位 deg，按单圈绝对角解释；笛卡尔终点位姿由它按 DH 表正解得到
-#define ARM_TRAJ_END_ABS_DEG          {7.251f, 27.411f, 4.395f, -102.015f, 3.241f, 49.790f, 55.558f}
+//ARM_TRAJ 各关节最大角速度 deg/s，J0..J5 顺序；实际 T = max(ARM_TRAJ_DURATION_S, 各关节 1.5*位移/该值)。
+#define ARM_TRAJ_MAX_VEL_DPS          {60.0f, 60.0f, 60.0f, 60.0f, 90.0f, 90.0f}
+//ARM_TRAJ / ARM_TRAJ_CART 的测试终点，J0..J5 顺序，单位 deg，按单圈绝对角解释；笛卡尔终点位姿由它按 DH 表正解得到
+//TODO：七轴臂的测试终点已不适用，这里先给一组落在各关节限位内的占位值，实机测试前要重新定
+#define ARM_TRAJ_END_ABS_DEG          {0.0f, 10.0f, 10.0f, 0.0f, 0.0f, 0.0f}
 
-//J0~J3 在 CAN1，J4~J6 在 CAN2，反馈在 Arm_Init 里绑到对应 CAN
+//J0 在 CAN3，J1~J2 在 CAN2，J3~J5 在 CAN1，反馈在 Arm_Init 里绑到对应 CAN
 static void Module_ArmInit(void)
 {
     CanInstance_t *can1 = &can_instances[SYSTEM_CAN1_INDEX];
     CanInstance_t *can2 = &can_instances[SYSTEM_CAN2_INDEX];
+    CanInstance_t *can3 = &can_instances[SYSTEM_CAN3_INDEX];
 
     const ArmConfig_t config =
     {
@@ -187,13 +168,13 @@ static void Module_ArmInit(void)
         {
             .can =
             {
-                [ARM_J0] = can1,
-                [ARM_J1] = can1,
-                [ARM_J2] = can1,
+                [ARM_J0] = can3,
+                [ARM_J1] = can2,
+                [ARM_J2] = can2,
                 [ARM_J3] = can1,
-                [ARM_J4] = can2,
-                [ARM_J5] = can2,
-                [ARM_J6] = can2,
+                [ARM_J4] = can1,
+                [ARM_J5] = can1,
+                [ARM_J6] = can1,
             },
         },
         .motor =
@@ -206,13 +187,14 @@ static void Module_ArmInit(void)
                 [ARM_J3] = &armJ3Motor.base,
                 [ARM_J4] = &armJ4Motor.base,
                 [ARM_J5] = &armJ5Motor.base,
-                [ARM_J6] = &armJ6Motor.base,
             },
+            .tcp_motor = &armGripperMotor.base,
         },
         .state = {.role = ARM_ROLE, .init_state = ARM_PROTECTED},
         .param =
         {
             .joint_count = ARM_JOINT_NUM,
+            .use_differential = true,
             .end_to_tcp = ARM_END_TO_TCP,
             .dh =
             {
@@ -222,7 +204,6 @@ static void Module_ArmInit(void)
                 [ARM_J3] = ARM_DH_J3,
                 [ARM_J4] = ARM_DH_J4,
                 [ARM_J5] = ARM_DH_J5,
-                [ARM_J6] = ARM_DH_J6,
             },
             .zero_point =
             {
@@ -232,7 +213,6 @@ static void Module_ArmInit(void)
                 [ARM_J3] = ARM_ZERO_J3,
                 [ARM_J4] = ARM_ZERO_J4,
                 [ARM_J5] = ARM_ZERO_J5,
-                [ARM_J6] = ARM_ZERO_J6,
             },
             .direction =
             {
@@ -242,7 +222,6 @@ static void Module_ArmInit(void)
                 [ARM_J3] = ARM_DIRECTION_J3,
                 [ARM_J4] = ARM_DIRECTION_J4,
                 [ARM_J5] = ARM_DIRECTION_J5,
-                [ARM_J6] = ARM_DIRECTION_J6,
             },
             .limit =
             {
@@ -252,7 +231,6 @@ static void Module_ArmInit(void)
                 [ARM_J3] = ARM_LIMIT_J3,
                 [ARM_J4] = ARM_LIMIT_J4,
                 [ARM_J5] = ARM_LIMIT_J5,
-                [ARM_J6] = ARM_LIMIT_J6,
             },
             .gain =
             {
@@ -262,7 +240,6 @@ static void Module_ArmInit(void)
                 [ARM_J3] = ARM_GAIN_J3,
                 [ARM_J4] = ARM_GAIN_J4,
                 [ARM_J5] = ARM_GAIN_J5,
-                [ARM_J6] = ARM_GAIN_J6,
             },
             .gravity =
             {

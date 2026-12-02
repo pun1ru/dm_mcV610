@@ -14,15 +14,13 @@ RC_Remote_t rc_receiver;
 /*--------------------------------------ipc 实例--------------------------------------*/
 
 /*--------------------------------------motor实例--------------------------------------*/
-RMMotorGroup_t armRmGroupLow;
-RMMotorGroup_t armRmGroupHigh;
-RMMotor_t armJ0Motor;
-DMMotor_t armJ1Motor;
-RMMotor_t armJ2Motor;
+LKMotor_t armJ0Motor;
+RSMotor_t armJ1Motor;
+RSMotor_t armJ2Motor;
 DMMotor_t armJ3Motor;
-LKMotor_t armJ4Motor;
-LKMotor_t armJ5Motor;
-LKMotor_t armJ6Motor;
+DMMotor_t armJ4Motor;
+DMMotor_t armJ5Motor;
+DMMotor_t armGripperMotor;
 
 /*--------------------------------------module实例--------------------------------------*/
 Monitor_t systemMonitor;
