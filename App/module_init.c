@@ -105,12 +105,24 @@ static void Module_MonitorInit(void)
 
 //关节 PID 参数，每行：kp, ki, kd, d_alpha, sum_error_max, output_max, total_output_max，单位 deg -> N*m
 //初始全 0：输出恒为 0，使能后也不出力矩，整定后再填
-#define ARM_GAIN_J0                   {0.2f, 0.0f, 2.0f, 0.0f, 0.0f, 4.0f, 4.0f}
+#define ARM_GAIN_J0                   {0.2f, 0.0f, 4.0f, 0.0f, 0.0f, 4.0f, 4.0f}
 #define ARM_GAIN_J1                   {1.1f, 0.0f, 11.0f, 0.0f, 0.0f, 20.0f, 20.0f}
 #define ARM_GAIN_J2                   {0.9f, 0.0f, 9.0f, 0.0f, 0.0f, 10.0f, 10.0f}
 #define ARM_GAIN_J3                   {0.15f, 0.0f, 1.5f, 0.0f, 0.0f, 4.0f, 4.0f}
 #define ARM_GAIN_J4                   {0.1f, 0.0f, 1.0f, 0.0f, 0.0f, 2.0f, 2.0f}
 #define ARM_GAIN_J5                   {0.1f, 0.0f, 1.0f, 0.0f, 0.0f, 2.0f, 2.0f}
+
+//ARM_SPD_TEST（摩擦辨识匀速测试）速度环，每行：kp, ki, kd, d_alpha, sum_error_max, output_max, total_output_max（后者不使用）
+//单位 deg/s -> N*m，积分按周期累加误差，ki * sum_error_max 即积分项上限。
+//以下是保守的占位值，上机后必须先用低速目标整定，再提高速度
+#define ARM_SPD_GAIN_J0               {0.01f, 0.0001f, 0.0f, 0.0f, 3750.0f, 4.0f, 4.0f}
+#define ARM_SPD_GAIN_J1               {0.08f, 0.0008f, 0.0f, 0.0f, 3000.0f, 20.0f, 20.0f}
+#define ARM_SPD_GAIN_J2               {0.03f, 0.0003f, 0.0f, 0.0f, 3000.0f, 10.0f, 10.0f}
+#define ARM_SPD_GAIN_J3               {0.02f, 0.0002f, 0.0f, 0.0f, 3750.0f, 4.0f, 4.0f}
+#define ARM_SPD_GAIN_J4               {0.01f, 0.0001f, 0.0f, 0.0f, 4000.0f, 2.0f, 2.0f}
+#define ARM_SPD_GAIN_J5               {0.020f, 0.00012f, 0.0f, 0.0f, 4000.0f, 2.0f, 2.0f}
+//ARM_SPD_TEST 匀速目标幅值 deg/s，J0..J5 顺序，方向由遥控器 CH1 正负决定
+#define ARM_SPD_TARGET_DPS            {10.0f, 10.0f, 10.0f, 10.0f, 10.0f, 10.0f}
 
 //重力补偿：六轴臂的参数还没辨识，先全关，参数表全 0
 #define ARM_GRAVITY_ENABLE            1U        //0：不计算，也不会有任何前馈
@@ -127,6 +139,27 @@ static void Module_MonitorInit(void)
 #define ARM_GRAVITY_EN_J5             0U
 #define ARM_GRAVITY_JOINT_MASK        ((ARM_GRAVITY_EN_J0 << 0) | (ARM_GRAVITY_EN_J1 << 1) | (ARM_GRAVITY_EN_J2 << 2) | \
                                        (ARM_GRAVITY_EN_J3 << 3) | (ARM_GRAVITY_EN_J4 << 4) | (ARM_GRAVITY_EN_J5 << 5))
+
+//摩擦补偿：tau = Fc*SignSmooth(omega, eps) + Fv*omega，omega 为电机角速度 deg/s
+//数值来自 friction_fit 合并拟合（J2 残差大不可信，J5 的 Fv 为负不显著已置 0，J1 仅粗估），上机前请按需复核
+#define ARM_FRICTION_ENABLE           0U        //0：不计算，也不会有任何前馈
+//各轴单独开关：1 = 该轴叠加摩擦前馈，默认全关，验证一个开一个
+#define ARM_FRICTION_EN_J0            0U
+#define ARM_FRICTION_EN_J1            1U
+#define ARM_FRICTION_EN_J2            1U
+#define ARM_FRICTION_EN_J3            1U
+#define ARM_FRICTION_EN_J4            0U
+#define ARM_FRICTION_EN_J5            0U
+#define ARM_FRICTION_JOINT_MASK       ((ARM_FRICTION_EN_J0 << 0) | (ARM_FRICTION_EN_J1 << 1) | (ARM_FRICTION_EN_J2 << 2) | \
+                                       (ARM_FRICTION_EN_J3 << 3) | (ARM_FRICTION_EN_J4 << 4) | (ARM_FRICTION_EN_J5 << 5))
+//库仑摩擦 Fc，N*m，J0..J5
+#define ARM_FRICTION_COULOMB          {0.128f, 0.564f, 0.296f, 0.493f, 0.348f, 0.749f}
+//粘滞摩擦 Fv，N*m/(deg/s)，J0..J5
+#define ARM_FRICTION_VISCOUS          {0.0003f, 0.0024f, 0.0052f, 0.0024f, 0.0002f, 0.0f}
+//平滑 sign 过渡宽度 eps，deg/s，J0..J5；拟合时剔除了 |v|<2 dps，故取 2
+#define ARM_FRICTION_SMOOTH_DPS       {8.0f, 8.0f, 8.0f, 8.0f, 8.0f, 8.0f}
+//速度一阶低通旧值权重，0 为不滤波，越接近 1 越平滑
+#define ARM_FRICTION_SPEED_FILTER_ALPHA {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
 
 //六轴 pi 24 维、beta 10 维，来自 gravity_20261203_*.csv 三个文件拟合：
 //  剔除 J1 距限位 <5° 的点（q1 取 [-168, -85]，78 个位姿），只用 J1/J2 行做噪声加权最小二乘，rcond=1e-3，秩 10
@@ -258,6 +291,25 @@ static void Module_ArmInit(void)
                 [ARM_J3] = ARM_GAIN_J3,
                 [ARM_J4] = ARM_GAIN_J4,
                 [ARM_J5] = ARM_GAIN_J5,
+            },
+            .speed_gain =
+            {
+                [ARM_J0] = ARM_SPD_GAIN_J0,
+                [ARM_J1] = ARM_SPD_GAIN_J1,
+                [ARM_J2] = ARM_SPD_GAIN_J2,
+                [ARM_J3] = ARM_SPD_GAIN_J3,
+                [ARM_J4] = ARM_SPD_GAIN_J4,
+                [ARM_J5] = ARM_SPD_GAIN_J5,
+            },
+            .speed_target_dps = ARM_SPD_TARGET_DPS,
+            .friction =
+            {
+                .enable = ARM_FRICTION_ENABLE,
+                .joint_mask = ARM_FRICTION_JOINT_MASK,
+                .coulomb_nm = ARM_FRICTION_COULOMB,
+                .viscous_nm_per_dps = ARM_FRICTION_VISCOUS,
+                .smooth_dps = ARM_FRICTION_SMOOTH_DPS,
+                .speed_filter_alpha = ARM_FRICTION_SPEED_FILTER_ALPHA,
             },
             .gravity =
             {

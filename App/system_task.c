@@ -99,6 +99,7 @@ void UartTransmitTask(void *argument)
  * 双上拨（左右拨杆都在上挡）-> 保护，七个关节全部发零指令；
  * 左中 + 右下 -> TEST，CH1 增量调整选中关节，CH4 循环切换 J0~J6；
  * 左中 + 右中 -> ARM_IK，CH1~CH3 调位置，CH4 切换后 CH0/CH2/CH3 调姿态；
+ * 左中 + 右上 -> ARM_SPD_TEST，速度测试：CH1 正负超过阈值时被测关节正反转匀速（速度环），CH4 循环切换被测关节，其余关节角度环保持；
  * 左上 + 右下 -> HOST，由上位机设定关节目标；
  * 左下 + 右下 -> TRAJ，关节轨迹调试：拨动 CH4 过阈值触发，从当前角规划到固定测试角；
  * 左下 + 右中 -> TRAJ_CART，笛卡尔轨迹调试：拨动 CH4 过阈值触发，末端从进入时的位姿规划到固定测试角的正解位姿；
@@ -127,7 +128,7 @@ static void Arm_RcStateSync(Arm_t *arm)
 
     if (command.switch_left == DT7_RC_SW_MID && command.switch_right == DT7_RC_SW_DOWN)
     {
-        (void)Arm_SetState(arm, ARM_TEST);
+        (void)Arm_SetState(arm, ARM_POS_TEST);
     }
     else if (command.switch_left == DT7_RC_SW_MID && command.switch_right == DT7_RC_SW_MID)
     {
@@ -144,6 +145,10 @@ static void Arm_RcStateSync(Arm_t *arm)
     else if (command.switch_left == DT7_RC_SW_DOWN && command.switch_right == DT7_RC_SW_MID)
     {
         (void)Arm_SetState(arm, ARM_TRAJ_CART);
+    }
+    else if (command.switch_left == DT7_RC_SW_MID && command.switch_right == DT7_RC_SW_UP)
+    {
+        (void)Arm_SetState(arm, ARM_SPD_TEST);
     }
     else
     {

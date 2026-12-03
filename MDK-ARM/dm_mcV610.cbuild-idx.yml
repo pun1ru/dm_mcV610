@@ -1,19 +1,23 @@
 build-idx:
-  generated-by: csolution version 2.16.1+p1-g25e5e3af
-  target: dm_mcV610
+  generated-by: csolution version 2.12.0
   csolution: dm_mcV610.csolution.yml
-  cbuild-run: out/dm_mcV610+dm_mcV610.cbuild-run.yml
-  tmpdir: tmp/dm_mcV610/default
+  tmpdir: tmp
   cprojects:
     - cproject: dm_mcV610.cproject.yml
   cbuilds:
     - cbuild: out/dm_mcV610/dm_mcV610/dm_mcV610+dm_mcV610.cbuild.yml
       project: dm_mcV610
       configuration: +dm_mcV610
+      errors: true
       messages:
+        errors:
+          - "required pack: ARM::CMSIS-DSP@1.16.2 not installed, version fixed in *.cbuild-pack.yml file"
+          - "specified device 'STM32H723VGTx' not found in the installed packs. Use:\n  cpackget add Vendor::PackName"
+          - processing context 'dm_mcV610+dm_mcV610' failed
+        warnings:
+          - no compiler registered. Add path to compiler 'bin' directory with environment variable <name>_TOOLCHAIN_<major>_<minor>_<patch>. <name> is one of AC6, GCC, IAR, CLANG
         info:
           - dm_mcV610.cbuild-pack.yml - file is already up-to-date
-          - dm_mcV610+dm_mcV610.cbuild-run.yml - file generated successfully
-          - dm_mcV610+dm_mcV610.cbuild.yml - file is already up-to-date
-      packs-unused:
-        - pack: ARM::CMSIS-NN@4.0.0
+          - dm_mcV610+dm_mcV610.cbuild.yml - file generated successfully
+      packs-missing:
+        - pack: ARM::CMSIS-DSP@1.16.2
