@@ -95,13 +95,12 @@ static void Module_MonitorInit(void)
 //关节工作区间，取自老工程 MotortypeRegister 的 MAX_angle / MIN_angle（相对 InitAngle 的角度，零点已对到 InitAngle）
 //注意：J0、J3、J4、J5 的区间超出 (-180, 180]，与 arm.h 里“限位区间落在单圈内”的约定不符，
 //电机角到关节角处理完、差速腕确定后要重新定
-#define ARM_LIMIT_J0                  {(-360.5f), 360.5f}
-#define ARM_LIMIT_J1                  {(-173.0f), (-80.0f)}
-#define ARM_LIMIT_J2                  {(-92.0f), 74.0f}
-#define ARM_LIMIT_J3                  {(-180.0f), 180.0f}
-#define ARM_LIMIT_J4                  {(-90.0f), 90.0f}
-#define ARM_LIMIT_J5                  {(-180.0f), 180.0f}
-//关节速度限制 待加
+#define ARM_LIMIT_J0                  {(-360.5f), 360.5f, 60.0f}
+#define ARM_LIMIT_J1                  {(-173.0f), (-80.0f), 60.0f}
+#define ARM_LIMIT_J2                  {(-92.0f), 74.0f, 60.0f}
+#define ARM_LIMIT_J3                  {(-180.0f), 180.0f, 60.0f}
+#define ARM_LIMIT_J4                  {(-90.0f), 90.0f, 90.0f}
+#define ARM_LIMIT_J5                  {(-180.0f), 180.0f, 90.0f}
 
 //关节 PID 参数，每行：kp, ki, kd, d_alpha, sum_error_max, output_max, total_output_max，单位 deg -> N*m
 //初始全 0：输出恒为 0，使能后也不出力矩，整定后再填
@@ -161,6 +160,19 @@ static void Module_MonitorInit(void)
 //速度一阶低通旧值权重，0 为不滤波，越接近 1 越平滑
 #define ARM_FRICTION_SPEED_FILTER_ALPHA {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
 
+//Arm 任务周期（秒）：唯一来源是 system_define.h 的 TASK_ARM_PERIOD_MS，轨迹和夹爪的周期都取它，不要再单独写数值
+#define ARM_CYCLE_S                   ((float)TASK_ARM_PERIOD_MS / 1000.0f)
+
+//夹爪状态机（tcp_motor，DM-J4310 MIT 力矩口径 N*m）：松开 / 抓取中 / 抓取成功，数值均为占位，实机标定后改
+#define ARM_GRIPPER_GRASP_TORQUE_NM   0.5f      //抓取中输出的正力矩
+#define ARM_GRIPPER_HOLD_TORQUE_NM    0.5f      //抓取成功后保持的正力矩
+#define ARM_GRIPPER_RELEASE_TORQUE_NM 0.3f      //松开输出 -该值
+#define ARM_GRIPPER_STALL_SPEED_DPS   3.0f     //堵转速度阈值 deg/s，|omega| 小于它算堵转
+#define ARM_GRIPPER_RANGE_MIN_DEG     -43.0f     //合适到位区间下限，夹爪电机多圈角 deg
+#define ARM_GRIPPER_RANGE_MAX_DEG     -25.0f     //合适到位区间上限
+#define ARM_GRIPPER_STALL_TIME_S      0.5f      //区间内堵转持续多久判定抓取成功；成功后条件丢失持续多久判定脱落
+#define ARM_GRIPPER_GRASP_TIMEOUT_S   1.0f      //抓取中超时未成功回松开
+
 //六轴 pi 24 维、beta 10 维，来自 gravity_20261203_*.csv 三个文件拟合：
 //  剔除 J1 距限位 <5° 的点（q1 取 [-168, -85]，78 个位姿），只用 J1/J2 行做噪声加权最小二乘，rcond=1e-3，秩 10
 //  J1/J2 拟合 RMSE 0.380 / 0.250 N*m；pi 为最小范数解（不是物理质量），与 beta 等价，仅用于 USE_BETA=0 核对
@@ -199,9 +211,6 @@ static const float armGravityBeta[ARM_GRAVITY_BETA_DIM_OF(ARM_JOINT_NUM)] = {
 
 //ARM_TRAJ：总耗时 T（秒，所有关节共用，峰值速度 = 1.5 * 该关节位移 / T）和更新周期（必须与 Arm 任务周期一致，当前 2 ms）
 #define ARM_TRAJ_DURATION_S           2.0f
-#define ARM_TRAJ_CYCLE_S              0.002f
-//ARM_TRAJ 各关节最大角速度 deg/s，J0..J5 顺序；实际 T = max(ARM_TRAJ_DURATION_S, 各关节 1.5*位移/该值)。
-#define ARM_TRAJ_MAX_VEL_DPS          {60.0f, 60.0f, 60.0f, 60.0f, 90.0f, 90.0f}
 //ARM_TRAJ / ARM_TRAJ_CART 的测试终点，J0..J5 顺序，单位 deg，按单圈绝对角解释；笛卡尔终点位姿由它按 DH 表正解得到
 //TODO：七轴臂的测试终点已不适用，这里先给一组落在各关节限位内的占位值，实机测试前要重新定
 #define ARM_TRAJ_END_ABS_DEG          {0.0f, 10.0f, 10.0f, 0.0f, 0.0f, 0.0f}
@@ -311,6 +320,18 @@ static void Module_ArmInit(void)
                 .smooth_dps = ARM_FRICTION_SMOOTH_DPS,
                 .speed_filter_alpha = ARM_FRICTION_SPEED_FILTER_ALPHA,
             },
+            .gripper =
+            {
+                .grasp_torque_nm = ARM_GRIPPER_GRASP_TORQUE_NM,
+                .hold_torque_nm = ARM_GRIPPER_HOLD_TORQUE_NM,
+                .release_torque_nm = ARM_GRIPPER_RELEASE_TORQUE_NM,
+                .stall_speed_dps = ARM_GRIPPER_STALL_SPEED_DPS,
+                .range_min_deg = ARM_GRIPPER_RANGE_MIN_DEG,
+                .range_max_deg = ARM_GRIPPER_RANGE_MAX_DEG,
+                .stall_time_s = ARM_GRIPPER_STALL_TIME_S,
+                .grasp_timeout_s = ARM_GRIPPER_GRASP_TIMEOUT_S,
+                .cycle_s = ARM_CYCLE_S,
+            },
             .gravity =
             {
                 .enable = ARM_GRAVITY_ENABLE,
@@ -342,8 +363,7 @@ static void Module_ArmInit(void)
             .traj =
             {
                 .duration_s = ARM_TRAJ_DURATION_S,
-                .cycle_s = ARM_TRAJ_CYCLE_S,
-                .max_vel_dps = ARM_TRAJ_MAX_VEL_DPS,
+                .cycle_s = ARM_CYCLE_S,
                 .end_abs_deg = ARM_TRAJ_END_ABS_DEG,
             },
         },

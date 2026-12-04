@@ -42,7 +42,7 @@
 #define ARM_GRIPPER_MOTOR_ID          1U
 #define ARM_GRIPPER_FEEDBACK_ID       0x11U
 #define ARM_GRIPPER_ZERO_POINT        9501U     //按老工程 InitAngle 和新的 P±3.14159 换算，实机需复核
-#define ARM_GRIPPER_INVERSE           false
+#define ARM_GRIPPER_INVERSE           true
 //J3 RollB DM4340（减速比 40），CAN1
 #define ARM_J3_MOTOR_ID               4U
 #define ARM_J3_FEEDBACK_ID            0x14U

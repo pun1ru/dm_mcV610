@@ -641,6 +641,16 @@
               <FilePath>../LibSE/Drivers/Buzzer/bsp_buzzer.h</FilePath>
             </File>
             <File>
+              <FileName>music_mardio.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/Drivers/Buzzer/music_mardio.c</FilePath>
+            </File>
+            <File>
+              <FileName>music_mardio.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/Drivers/Buzzer/music_mardio.h</FilePath>
+            </File>
+            <File>
               <FileName>Motor.c</FileName>
               <FileType>1</FileType>
               <FilePath>../LibSE/Drivers/Motor/Motor.c</FilePath>
