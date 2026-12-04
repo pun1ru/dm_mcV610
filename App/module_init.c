@@ -109,8 +109,8 @@ static void Module_MonitorInit(void)
 #define ARM_GAIN_J1                   {1.1f, 0.0f, 11.0f, 0.0f, 0.0f, 20.0f, 20.0f}
 #define ARM_GAIN_J2                   {0.9f, 0.0f, 9.0f, 0.0f, 0.0f, 10.0f, 10.0f}
 #define ARM_GAIN_J3                   {0.15f, 0.0f, 1.5f, 0.0f, 0.0f, 4.0f, 4.0f}
-#define ARM_GAIN_J4                   {0.1f, 0.0f, 1.0f, 0.0f, 0.0f, 2.0f, 2.0f}
-#define ARM_GAIN_J5                   {0.1f, 0.0f, 1.0f, 0.0f, 0.0f, 2.0f, 2.0f}
+#define ARM_GAIN_J4                   {0.1f, 0.0001f, 1.0f, 0.0f, 2000.0f, 2.0f, 2.0f}
+#define ARM_GAIN_J5                   {0.1f, 0.0001f, 1.0f, 0.0f, 2000.0f, 2.0f, 2.0f}
 
 //ARM_SPD_TEST（摩擦辨识匀速测试）速度环，每行：kp, ki, kd, d_alpha, sum_error_max, output_max, total_output_max（后者不使用）
 //单位 deg/s -> N*m，积分按周期累加误差，ki * sum_error_max 即积分项上限。
