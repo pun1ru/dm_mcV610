@@ -129,12 +129,17 @@ static void Module_MonitorInit(void)
 //前馈符号相对 dU/dq：+1 同号；若实测悬停时关节往重力方向塌，把它改成 -1（只在 Arm_GravityUpdate 里乘一次）
 #define ARM_GRAVITY_SIGN              1
 #define ARM_GRAVITY_G                 9.81f
+//末端夹持负载（夹爪 HELD 时才叠加重力前馈）：夹爪自重已含在拟合里，这里只填被夹物体
+#define ARM_GRAVITY_PAYLOAD_KG        0.4f
+//负载质心在最后一个 DH 连杆坐标系下的位置 m [x, y, z]：暂取 TCP，即 ARM_END_TO_TCP 的平移 (0, 0, 0.10645)；
+//如果实际夹持点和 TCP 不重合，按被夹物体质心实测修改，要和 ARM_END_TO_TCP 的平移保持一致
+#define ARM_GRAVITY_PAYLOAD_COM_M     {0.0f, 0.0f, 0.10645f}
 //各轴单独开关：1 = 该轴叠加重力前馈
 #define ARM_GRAVITY_EN_J0             0U
 #define ARM_GRAVITY_EN_J1             1U
 #define ARM_GRAVITY_EN_J2             1U
 #define ARM_GRAVITY_EN_J3             0U
-#define ARM_GRAVITY_EN_J4             0U
+#define ARM_GRAVITY_EN_J4             1U
 #define ARM_GRAVITY_EN_J5             0U
 #define ARM_GRAVITY_JOINT_MASK        ((ARM_GRAVITY_EN_J0 << 0) | (ARM_GRAVITY_EN_J1 << 1) | (ARM_GRAVITY_EN_J2 << 2) | \
                                        (ARM_GRAVITY_EN_J3 << 3) | (ARM_GRAVITY_EN_J4 << 4) | (ARM_GRAVITY_EN_J5 << 5))
@@ -168,8 +173,8 @@ static void Module_MonitorInit(void)
 #define ARM_GRIPPER_HOLD_TORQUE_NM    0.5f      //抓取成功后保持的正力矩
 #define ARM_GRIPPER_RELEASE_TORQUE_NM 0.3f      //松开输出 -该值
 #define ARM_GRIPPER_STALL_SPEED_DPS   3.0f     //堵转速度阈值 deg/s，|omega| 小于它算堵转
-#define ARM_GRIPPER_RANGE_MIN_DEG     -43.0f     //合适到位区间下限，夹爪电机多圈角 deg
-#define ARM_GRIPPER_RANGE_MAX_DEG     -25.0f     //合适到位区间上限
+#define ARM_GRIPPER_RANGE_MIN_DEG     -115.0f     //合适到位区间下限，夹爪电机多圈角 deg
+#define ARM_GRIPPER_RANGE_MAX_DEG     -90.0f     //合适到位区间上限
 #define ARM_GRIPPER_STALL_TIME_S      0.5f      //区间内堵转持续多久判定抓取成功；成功后条件丢失持续多久判定脱落
 #define ARM_GRIPPER_GRASP_TIMEOUT_S   1.0f      //抓取中超时未成功回松开
 
@@ -212,8 +217,7 @@ static const float armGravityBeta[ARM_GRAVITY_BETA_DIM_OF(ARM_JOINT_NUM)] = {
 //ARM_TRAJ：总耗时 T（秒，所有关节共用，峰值速度 = 1.5 * 该关节位移 / T）和更新周期（必须与 Arm 任务周期一致，当前 2 ms）
 #define ARM_TRAJ_DURATION_S           2.0f
 //ARM_TRAJ / ARM_TRAJ_CART 的测试终点，J0..J5 顺序，单位 deg，按单圈绝对角解释；笛卡尔终点位姿由它按 DH 表正解得到
-//TODO：七轴臂的测试终点已不适用，这里先给一组落在各关节限位内的占位值，实机测试前要重新定
-#define ARM_TRAJ_END_ABS_DEG          {0.0f, 10.0f, 10.0f, 0.0f, 0.0f, 0.0f}
+#define ARM_TRAJ_END_ABS_DEG          {0.0f, -150.0f, 60.0f, 0.0f, 0.0f, 0.0f}
 
 //J0 在 CAN3，J1~J2 在 CAN2，J3~J5 在 CAN1，反馈在 Arm_Init 里绑到对应 CAN
 static void Module_ArmInit(void)
@@ -341,6 +345,8 @@ static void Module_ArmInit(void)
                 .g = ARM_GRAVITY_G,
                 .pi = armGravityPi,
                 .beta = armGravityBeta,
+                .payload_mass_kg = ARM_GRAVITY_PAYLOAD_KG,
+                .payload_com_m = ARM_GRAVITY_PAYLOAD_COM_M,
             },
             .ik =
             {
