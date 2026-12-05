@@ -12,6 +12,7 @@
 #include "queue.h"
 #include "referee.h"
 #include "remote_control.h"
+#include "semphr.h"
 #include "task.h"
 #include "uart_driver.h"
 
@@ -47,6 +48,9 @@ extern Referee_t referee_receiver;
 extern RC_Remote_t rc_receiver;
 
 /*--------------------------------------ipc 实例--------------------------------------*/
+/* 告警音：MonitorTask 状态变化时写 buzzer_alert_on 并释放信号量，MusicTask 取到后开关蜂鸣器 */
+extern SemaphoreHandle_t buzzer_alert_sem;
+extern volatile uint8_t buzzer_alert_on;
 
 /*--------------------------------------电机实例--------------------------------------*/
 /* 六轴臂 J0~J5：J0 在 CAN3，J1~J2 在 CAN2，J3~J5 在 CAN1 */
@@ -81,5 +85,6 @@ extern TaskHandle_t MonitorTaskHandle;
 extern TaskHandle_t CanTransmitTaskHandle;
 extern TaskHandle_t UartTransmitTaskHandle;
 extern TaskHandle_t ArmTaskHandle;
+extern TaskHandle_t MusicTaskHandle;
 
 #endif

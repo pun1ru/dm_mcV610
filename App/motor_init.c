@@ -30,7 +30,7 @@
 #define ARM_J0_INVERSE                true      // 与 ARM_DIRECTION_J0=-1 同号
 //J1 大Pitch RS04，CAN2
 #define ARM_J1_MOTOR_ID               2U
-#define ARM_J1_MASTER_ID              0U        //老工程 MASTER_ID = 0
+#define ARM_J1_MASTER_ID              0U        
 #define ARM_J1_ZERO_POINT             40956U
 #define ARM_J1_INVERSE                false     // 与 ARM_DIRECTION_J1=+1 同号
 //J2 小Pitch RS03，CAN2

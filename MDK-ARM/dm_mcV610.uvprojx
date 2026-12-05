@@ -525,6 +525,36 @@
               <FileType>5</FileType>
               <FilePath>../LibSE/Algorithm/Process/kalman_filter/kalman_filter.h</FilePath>
             </File>
+            <File>
+              <FileName>tcp_force.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/Algorithm/Dynamics/tcp_force.c</FilePath>
+            </File>
+            <File>
+              <FileName>tcp_force.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/Algorithm/Dynamics/tcp_force.h</FilePath>
+            </File>
+            <File>
+              <FileName>tcp_force6.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/Algorithm/Dynamics/tcp_force6.c</FilePath>
+            </File>
+            <File>
+              <FileName>tcp_force6.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/Algorithm/Dynamics/tcp_force6.h</FilePath>
+            </File>
+            <File>
+              <FileName>tcp_force7.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/Algorithm/Dynamics/tcp_force7.c</FilePath>
+            </File>
+            <File>
+              <FileName>tcp_force7.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/Algorithm/Dynamics/tcp_force7.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -819,6 +849,11 @@
               <FileName>arm_dynamics.h</FileName>
               <FileType>5</FileType>
               <FilePath>../LibSE/Module/Arm/arm_dynamics.h</FilePath>
+            </File>
+            <File>
+              <FileName>arm_auto.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/Module/Arm/arm_auto.c</FilePath>
             </File>
             <File>
               <FileName>arm_jointctrl.c</FileName>

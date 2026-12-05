@@ -5,6 +5,7 @@
 #include "bsp_buzzer.h"
 #include "bsp_dwt.h"
 #include "comm_init.h"
+#include "music_mardio.h"
 #include "system_define.h"
 #include "system_instance.h"
 #include "task.h"
@@ -24,7 +25,7 @@ void MonitorTask(void *argument)
     TickType_t loop_period = pdMS_TO_TICKS(TASK_MONITOR_LOOP_PERIOD_MS);
     uint8_t evaluate_divider = 0U;
     uint8_t can_monitor_divider = 0U;
-    uint8_t buzzer_active = 0U;
+    uint8_t alert_last = 0U;
 
     (void)argument;
     last_wake = xTaskGetTickCount();
@@ -44,21 +45,34 @@ void MonitorTask(void *argument)
         {
             evaluate_divider = 0U;
             WS2812_Breathe_Update();
-            if (buzzer_active != 0U)
+            /* 只在告警状态变化时通知音乐任务，监控任务不再直接操作蜂鸣器 */
+            uint8_t alert_now = (Monitor_Evaluate(&systemMonitor) != 0U) ? 1U : 0U;
+            if (alert_now != alert_last)
             {
-                Buzzer_PlayPitch(0U);
-                buzzer_active = 0U;
-            }
-            if (Monitor_Evaluate(&systemMonitor) != 0U)
-            {
-                Buzzer_PlayPitch(TASK_MONITOR_ALERT_PITCH);
-                buzzer_active = 1U;
+                alert_last = alert_now;
+                buzzer_alert_on = alert_now;
+                (void)xSemaphoreGive(buzzer_alert_sem);
             }
         }
         vTaskDelayUntil(&last_wake, loop_period);
         if ((TickType_t)(xTaskGetTickCount() - last_wake) >= loop_period)
         {
             last_wake = xTaskGetTickCount();
+        }
+    }
+}
+
+void MusicTask(void *argument)
+{
+    (void)argument;
+
+    play_song(&Haruhikage_song);
+
+    for (;;)
+    {
+        if (xSemaphoreTake(buzzer_alert_sem, portMAX_DELAY) == pdTRUE)
+        {
+            Buzzer_PlayPitch(buzzer_alert_on != 0U ? TASK_MONITOR_ALERT_PITCH : 0U);
         }
     }
 }
@@ -103,28 +117,86 @@ void UartTransmitTask(void *argument)
  * 左上 + 右下 -> HOST，由上位机设定关节目标；
  * 左下 + 右下 -> TRAJ，关节轨迹调试：拨动 CH4 过阈值触发，从当前角规划到固定测试角；
  * 左下 + 右中 -> TRAJ_CART，笛卡尔轨迹调试：拨动 CH4 过阈值触发，末端从进入时的位姿规划到固定测试角的正解位姿；
+ * 左下 + 右上 -> ARM_FORCE_TEST，力矩测试：关节开环，CH1 / CH2 / CH3 分别输出 TCP 系 X / Y / Z 轴力矩（默认 0.5 N*m），CH4 边沿触发夹爪抓取 / 松开；
  * 右拨杆中挡 -> 使能，关节角度环工作，目标默认对齐当前关节角，PID 参数全 0 时不出力；
- * 其余拨杆组合、遥控掉线或没有有效帧 -> 保护。 */
+ * 其余拨杆组合、遥控掉线或没有有效帧 -> 保护。
+ *
+ * auto 调试锁存：双上拨保护下，CH4 正向超过阈值一次（需先回中才能触发）-> 进入 auto 调试，双上拨仍然是保护；
+ * 锁存期间拨杆含义改为：左中 + 右上 -> AUTO1，左下 + 右中 -> AUTO2，左下 + 右下 -> AUTO3，其余组合 -> ENABLE。
+ * 退出：双上拨保护下 CH4 反向超过阈值一次，或遥控掉线 / 没有有效帧。 */
 static void Arm_RcStateSync(Arm_t *arm)
 {
     DT7RecData raw;
     DT7CmdData command;
+    static uint8_t auto_debug = 0U;     /* auto 调试锁存 */
+    static uint8_t ch4_armed = 0U;      /* 保护态下 CH4 回中后才允许下一次触发 */
     uint32_t now_ms = (uint32_t)(xTaskGetTickCount() * (TickType_t)portTICK_PERIOD_MS);
     uint8_t rc_online = RC_Remote_IsOnline(&rc_receiver, now_ms, RC_DBUS_ONLINE_TIMEOUT_MS);
 
     Arm_SetRcOnline(arm, rc_online != 0U);
 
-    /* 没有有效帧、掉线，或者两个拨杆都在上挡，都按保护处理 */
-    if (rc_online == 0U || RC_Remote_Read(&rc_receiver, &raw, &command) == 0U ||
-        (command.switch_left == DT7_RC_SW_UP && command.switch_right == DT7_RC_SW_UP))
+    /* 没有有效帧、掉线：保护，并清掉 auto 调试锁存 */
+    if (rc_online == 0U || RC_Remote_Read(&rc_receiver, &raw, &command) == 0U)
     {
+        auto_debug = 0U;
+        ch4_armed = 0U;
         Arm_SetRcInput(arm, 0, 0, 0, 0, 0);
         (void)Arm_SetState(arm, ARM_PROTECTED);
         return;
     }
 
+    /* 双上拨：保护。CH4 边沿在这里切换 auto 调试锁存 */
+    if (command.switch_left == DT7_RC_SW_UP && command.switch_right == DT7_RC_SW_UP)
+    {
+        if (command.ch4 > ARM_TEST_CH4_SWITCH_THRESHOLD)
+        {
+            if (ch4_armed != 0U)
+            {
+                auto_debug = 1U;
+                ch4_armed = 0U;
+            }
+        }
+        else if (command.ch4 < -ARM_TEST_CH4_SWITCH_THRESHOLD)
+        {
+            if (ch4_armed != 0U)
+            {
+                auto_debug = 0U;
+                ch4_armed = 0U;
+            }
+        }
+        else if (command.ch4 < ARM_TEST_CH4_RELEASE_THRESHOLD && command.ch4 > -ARM_TEST_CH4_RELEASE_THRESHOLD)
+        {
+            ch4_armed = 1U;
+        }
+        Arm_SetRcInput(arm, 0, 0, 0, 0, 0);
+        (void)Arm_SetState(arm, ARM_PROTECTED);
+        return;
+    }
+    ch4_armed = 0U;     /* 离开双上拨后，回到保护要先让 CH4 回中 */
+
     Arm_SetRcInput(arm, command.ch0, command.ch1, command.ch2,
                    command.ch3, command.ch4);
+
+    if (auto_debug != 0U)
+    {
+        if (command.switch_left == DT7_RC_SW_MID && command.switch_right == DT7_RC_SW_UP)
+        {
+            (void)Arm_SetState(arm, ARM_AUTO1);
+        }
+        else if (command.switch_left == DT7_RC_SW_DOWN && command.switch_right == DT7_RC_SW_MID)
+        {
+            (void)Arm_SetState(arm, ARM_AUTO2);
+        }
+        else if (command.switch_left == DT7_RC_SW_DOWN && command.switch_right == DT7_RC_SW_DOWN)
+        {
+            (void)Arm_SetState(arm, ARM_AUTO3);
+        }
+        else
+        {
+            (void)Arm_SetState(arm, ARM_ENABLE);
+        }
+        return;
+    }
 
     if (command.switch_left == DT7_RC_SW_MID && command.switch_right == DT7_RC_SW_DOWN)
     {
@@ -149,6 +221,10 @@ static void Arm_RcStateSync(Arm_t *arm)
     else if (command.switch_left == DT7_RC_SW_MID && command.switch_right == DT7_RC_SW_UP)
     {
         (void)Arm_SetState(arm, ARM_SPD_TEST);
+    }
+    else if (command.switch_left == DT7_RC_SW_DOWN && command.switch_right == DT7_RC_SW_UP)
+    {
+        (void)Arm_SetState(arm, ARM_FORCE_TEST);
     }
     else
     {

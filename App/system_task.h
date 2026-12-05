@@ -9,6 +9,9 @@ void MonitorTask(void *argument);
 void CanTransmitTask(void *argument);
 void UartTransmitTask(void *argument);
 
+/* 音乐任务：蜂鸣器只由它操作，监控任务通过信号量通知它开关告警音 */
+void MusicTask(void *argument);
+
 /* 模块任务 */
 void ArmTask(void *argument);
 

@@ -5,7 +5,6 @@
 
 //每个模块的配置按外设、通信、电机、状态、参数五层写,没有就不写
 /*--------------------------------------监控--------------------------------------*/
-/* Order must match SystemTaskId_t; Monitor_Init fills each .heartbeat token */
 static const MonitorTaskConfig_t monitorTasks[SYSTEM_TASK_COUNT] =
 {
     [SYSTEM_TASK_CAN_TRANSMIT] = {
@@ -55,20 +54,14 @@ static void Module_MonitorInit(void)
 /*--------------------------------------六轴臂--------------------------------------*/
 #define ARM_JOINT_NUM                 6U
 //六轴臂作为被控的从机，接收主机（自定义控制器）遥控
-//初始状态仍为 ARM_PROTECTED，进入其它状态由上位机/遥控切换
 #define ARM_ROLE                      ARM_ROLE_SERVANT
-//DH 参数表抄自老工程 engineer26orangemaster 的 BSP/Inc/robotic.h（改进 DH，PUMA 型，mm -> m）
-//格式 {alpha(i-1)_deg, a(i-1)_m, d(i)_m, theta_offset_deg}
-//老工程 robotic.h 里 error1..6 = {0,162,-90,0,0,0} 从未被引用，这里 theta 偏置全部取 0
-//J0 在关节坐标系中取反（J0 = -(电机角 - 零点)）。
+
 #define ARM_DH_J0                     {0.0f, 0.0f, 0.0f, 0.0f}
 #define ARM_DH_J1                     {-90.0f, 0.0f, 0.0f, 0.0f}
 #define ARM_DH_J2                     {0.0f, 0.36f, 0.0f, 0.0f}
 #define ARM_DH_J3                     {-90.0f, 0.02f, 0.36695f, 0.0f}
 #define ARM_DH_J4                     {90.0f, 0.0f, 0.0f, 0.0f}
 #define ARM_DH_J5                     {-90.0f, 0.0f, 0.0f, 0.0f}
-//DH 末端 -> TCP，抄自老工程 engineer26orangemaster：TCP = 法兰位置 + 法兰 z 轴 * 106.45 mm，姿态不变
-//（Motion_fsq.c 的 offset_z、Motion_Motor.c 的 TCP_Z_OFFSET），mm -> m
 #define ARM_END_TO_TCP                \
     {                                 \
         {0.0f, 0.0f, 1.0f, 0.0f},     \
@@ -76,8 +69,6 @@ static void Module_MonitorInit(void)
         {1.0f, 0.0f, 0.0f, 0.10645f}, \
         {0.0f, 0.0f, 0.0f, 1.0f},     \
     }
-//软件零点，单位随电机类型不同，必须与 motor_init.c 里的 ARM_Jx_ZERO_POINT 一致
-//当前值来自实机标定。
 #define ARM_ZERO_J0                   51003U
 #define ARM_ZERO_J1                   40956U
 #define ARM_ZERO_J2                   36118U
@@ -92,9 +83,7 @@ static void Module_MonitorInit(void)
 #define ARM_DIRECTION_J3              1
 #define ARM_DIRECTION_J4              (-1)
 #define ARM_DIRECTION_J5              (-1)
-//关节工作区间，取自老工程 MotortypeRegister 的 MAX_angle / MIN_angle（相对 InitAngle 的角度，零点已对到 InitAngle）
-//注意：J0、J3、J4、J5 的区间超出 (-180, 180]，与 arm.h 里“限位区间落在单圈内”的约定不符，
-//电机角到关节角处理完、差速腕确定后要重新定
+
 #define ARM_LIMIT_J0                  {(-360.5f), 360.5f, 30.0f}
 #define ARM_LIMIT_J1                  {(-173.0f), (-80.0f), 30.0f}
 #define ARM_LIMIT_J2                  {(-92.0f), 74.0f, 30.0f}
@@ -113,7 +102,6 @@ static void Module_MonitorInit(void)
 
 //ARM_SPD_TEST（摩擦辨识匀速测试）速度环，每行：kp, ki, kd, d_alpha, sum_error_max, output_max, total_output_max（后者不使用）
 //单位 deg/s -> N*m，积分按周期累加误差，ki * sum_error_max 即积分项上限。
-//以下是保守的占位值，上机后必须先用低速目标整定，再提高速度
 #define ARM_SPD_GAIN_J0               {0.01f, 0.0001f, 0.0f, 0.0f, 3750.0f, 4.0f, 4.0f}
 #define ARM_SPD_GAIN_J1               {0.08f, 0.0008f, 0.0f, 0.0f, 3000.0f, 20.0f, 20.0f}
 #define ARM_SPD_GAIN_J2               {0.03f, 0.0003f, 0.0f, 0.0f, 3000.0f, 10.0f, 10.0f}
@@ -123,7 +111,6 @@ static void Module_MonitorInit(void)
 //ARM_SPD_TEST 匀速目标幅值 deg/s，J0..J5 顺序，方向由遥控器 CH1 正负决定
 #define ARM_SPD_TARGET_DPS            {10.0f, 10.0f, 10.0f, 10.0f, 10.0f, 10.0f}
 
-//重力补偿：六轴臂的参数还没辨识，先全关，参数表全 0
 #define ARM_GRAVITY_ENABLE            1U        //0：不计算，也不会有任何前馈
 #define ARM_GRAVITY_USE_BETA          1U        //1：用 beta（正式控制）；0：用 pi（核对用）
 //前馈符号相对 dU/dq：+1 同号；若实测悬停时关节往重力方向塌，把它改成 -1（只在 Arm_GravityUpdate 里乘一次）
@@ -145,7 +132,7 @@ static void Module_MonitorInit(void)
                                        (ARM_GRAVITY_EN_J3 << 3) | (ARM_GRAVITY_EN_J4 << 4) | (ARM_GRAVITY_EN_J5 << 5))
 
 //摩擦补偿：tau = Fc*SignSmooth(omega, eps) + Fv*omega，omega 为电机角速度 deg/s
-//数值来自 friction_fit 合并拟合（J2 残差大不可信，J5 的 Fv 为负不显著已置 0，J1 仅粗估），上机前请按需复核
+//数值来自 friction_fit 合并拟合
 #define ARM_FRICTION_ENABLE           0U        //0：不计算，也不会有任何前馈
 //各轴单独开关：1 = 该轴叠加摩擦前馈，默认全关，验证一个开一个
 #define ARM_FRICTION_EN_J0            0U
@@ -160,7 +147,7 @@ static void Module_MonitorInit(void)
 #define ARM_FRICTION_COULOMB          {0.128f, 0.564f, 0.296f, 0.493f, 0.348f, 0.749f}
 //粘滞摩擦 Fv，N*m/(deg/s)，J0..J5
 #define ARM_FRICTION_VISCOUS          {0.0003f, 0.0024f, 0.0052f, 0.0024f, 0.0002f, 0.0f}
-//平滑 sign 过渡宽度 eps，deg/s，J0..J5；拟合时剔除了 |v|<2 dps，故取 2
+
 #define ARM_FRICTION_SMOOTH_DPS       {8.0f, 8.0f, 8.0f, 8.0f, 8.0f, 8.0f}
 //速度一阶低通旧值权重，0 为不滤波，越接近 1 越平滑
 #define ARM_FRICTION_SPEED_FILTER_ALPHA {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
@@ -178,11 +165,21 @@ static void Module_MonitorInit(void)
 #define ARM_GRIPPER_STALL_TIME_S      0.5f      //区间内堵转持续多久判定抓取成功；成功后条件丢失持续多久判定脱落
 #define ARM_GRIPPER_GRASP_TIMEOUT_S   1.0f      //抓取中超时未成功回松开
 
-//六轴 pi 24 维、beta 10 维，来自 gravity_20261203_*.csv 三个文件拟合：
-//  剔除 J1 距限位 <5° 的点（q1 取 [-168, -85]，78 个位姿），只用 J1/J2 行做噪声加权最小二乘，rcond=1e-3，秩 10
-//  J1/J2 拟合 RMSE 0.380 / 0.250 N*m；pi 为最小范数解（不是物理质量），与 beta 等价，仅用于 USE_BETA=0 核对
-//  J1 限位 5° 以内属于外推区，补偿不可信；J3~J5 腕部参数辨识精度差，只在 J1/J2 补偿时间接起作用
-//pi 每连杆 [m*cx, m*cy, m*cz, m]
+//ARM_FORCE_TEST（力矩测试）：摇杆超过阈值时 TCP 系 X / Y / Z 轴各输出 ±该值，三轴共用，单位 N*m
+#define ARM_FORCE_TEST_TORQUE_CFG_NM  1.0f
+
+/* ARM_AUTO3 圆周：转轴 = 进入时 TCP 的 X，圆心在进入时 TCP 的 Z 方向上，距 TCP 一个半径 */
+#define ARM_AUTO3_RADIUS_M            0.13f   //杆半径（TCP 到杆轴线的距离）
+#define ARM_AUTO3_AXIS_SIDE           1.0f    //+1：圆心在 TCP 的 +Z 侧；-1：-Z 侧
+#define ARM_AUTO3_RATE_DPS            20.0f   //CH1 满杆时绕杆角速度
+#define ARM_AUTO3_MAX_POS_ERR_M       0.02f   //位置误差超过该值时暂停推进圆周角
+
+/* ARM_AUTO2：圆心在进入时 TCP 系 XZ 平面内，转轴 = 进入时 TCP_X；进入时的 TCP -Z 刷新为 AUTO3 的转轴 */
+#define ARM_AUTO2_CENTER_X_M          (-0.108f)   //圆心在 TCP 系 X（米）
+#define ARM_AUTO2_CENTER_Z_M          (-0.169f)   //圆心在 TCP 系 Z（米）
+#define ARM_AUTO2_RATE_DPS            20.0f       //CH1 满杆时圆周角速度
+#define ARM_AUTO2_MAX_POS_ERR_M       0.02f       //位置误差超过该值时暂停推进圆周角
+
 static const float armGravityPi[ARM_GRAVITY_PI_DIM_OF(ARM_JOINT_NUM)] = {
     0.0f, 0.0f, 0.0f, 0.0f,                                      //link0
     1.01429873f, -0.0280026298f, 0.0f, 0.0f,                     //link1
@@ -338,6 +335,21 @@ static void Module_ArmInit(void)
                 .grasp_timeout_s = ARM_GRIPPER_GRASP_TIMEOUT_S,
                 .cycle_s = ARM_CYCLE_S,
             },
+            .force_test_torque_nm = ARM_FORCE_TEST_TORQUE_CFG_NM,
+            .auto3 =
+            {
+                .radius_m = ARM_AUTO3_RADIUS_M,
+                .axis_side = ARM_AUTO3_AXIS_SIDE,
+                .rate_dps = ARM_AUTO3_RATE_DPS,
+                .max_pos_err_m = ARM_AUTO3_MAX_POS_ERR_M,
+            },
+            .auto2 =
+            {
+                .center_x_m = ARM_AUTO2_CENTER_X_M,
+                .center_z_m = ARM_AUTO2_CENTER_Z_M,
+                .rate_dps = ARM_AUTO2_RATE_DPS,
+                .max_pos_err_m = ARM_AUTO2_MAX_POS_ERR_M,
+            },
             .gravity =
             {
                 .enable = ARM_GRAVITY_ENABLE,
@@ -372,7 +384,7 @@ static void Module_ArmInit(void)
                     .angle_deg = ARM_IK_SING_ANGLE_DEG,
                     .radius_m = ARM_IK_SING_RADIUS_M,
                 },
-                .type = ARM_IK_TYPE_ANALYTIC,   /* 逆解策略：ARM_IK_TYPE_ANALYTIC 解析 / ARM_IK_TYPE_NUMERIC 数值；构型不支持解析时自动回落数值 */
+                .type = ARM_IK_TYPE_NUMERIC,   /* 逆解策略：ARM_IK_TYPE_ANALYTIC 解析 / ARM_IK_TYPE_NUMERIC 数值；构型不支持解析时自动回落数值 */
             },
             .traj =
             {

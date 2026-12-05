@@ -12,6 +12,8 @@ Referee_t referee_receiver;
 RC_Remote_t rc_receiver;
 
 /*--------------------------------------ipc 实例--------------------------------------*/
+SemaphoreHandle_t buzzer_alert_sem;
+volatile uint8_t buzzer_alert_on;
 
 /*--------------------------------------motor实例--------------------------------------*/
 LKMotor_t armJ0Motor;
@@ -37,3 +39,4 @@ TaskHandle_t MonitorTaskHandle;
 TaskHandle_t CanTransmitTaskHandle;
 TaskHandle_t UartTransmitTaskHandle;
 TaskHandle_t ArmTaskHandle;
+TaskHandle_t MusicTaskHandle;

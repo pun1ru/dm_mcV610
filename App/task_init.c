@@ -27,6 +27,8 @@ static void Board_TaskCreate(void)
                 TASK_CAN_TRANSMIT_PRIORITY, &CanTransmitTaskHandle);
     xTaskCreate(UartTransmitTask, "UartTransmitTask", TASK_UART_TRANSMIT_STACK_SIZE, NULL,
                 TASK_UART_TRANSMIT_PRIORITY, &UartTransmitTaskHandle);
+    xTaskCreate(MusicTask, "MusicTask", TASK_MUSIC_STACK_SIZE, NULL,
+                TASK_MUSIC_PRIORITY, &MusicTaskHandle);
     /* 模块任务往这里加 */
     xTaskCreate(ArmTask, "ArmTask", TASK_ARM_STACK_SIZE, NULL,
                 TASK_ARM_PRIORITY, &ArmTaskHandle);
