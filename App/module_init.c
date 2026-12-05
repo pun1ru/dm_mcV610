@@ -95,18 +95,18 @@ static void Module_MonitorInit(void)
 //关节工作区间，取自老工程 MotortypeRegister 的 MAX_angle / MIN_angle（相对 InitAngle 的角度，零点已对到 InitAngle）
 //注意：J0、J3、J4、J5 的区间超出 (-180, 180]，与 arm.h 里“限位区间落在单圈内”的约定不符，
 //电机角到关节角处理完、差速腕确定后要重新定
-#define ARM_LIMIT_J0                  {(-360.5f), 360.5f, 60.0f}
-#define ARM_LIMIT_J1                  {(-173.0f), (-80.0f), 60.0f}
-#define ARM_LIMIT_J2                  {(-92.0f), 74.0f, 60.0f}
+#define ARM_LIMIT_J0                  {(-360.5f), 360.5f, 30.0f}
+#define ARM_LIMIT_J1                  {(-173.0f), (-80.0f), 30.0f}
+#define ARM_LIMIT_J2                  {(-92.0f), 74.0f, 30.0f}
 #define ARM_LIMIT_J3                  {(-180.0f), 180.0f, 60.0f}
-#define ARM_LIMIT_J4                  {(-90.0f), 90.0f, 90.0f}
-#define ARM_LIMIT_J5                  {(-180.0f), 180.0f, 90.0f}
+#define ARM_LIMIT_J4                  {(-90.0f), 90.0f, 60.0f}
+#define ARM_LIMIT_J5                  {(-180.0f), 180.0f, 60.0f}
 
 //关节 PID 参数，每行：kp, ki, kd, d_alpha, sum_error_max, output_max, total_output_max，单位 deg -> N*m
 //初始全 0：输出恒为 0，使能后也不出力矩，整定后再填
 #define ARM_GAIN_J0                   {0.2f, 0.0f, 4.0f, 0.0f, 0.0f, 4.0f, 4.0f}
-#define ARM_GAIN_J1                   {1.1f, 0.0f, 11.0f, 0.0f, 0.0f, 20.0f, 20.0f}
-#define ARM_GAIN_J2                   {0.9f, 0.0f, 9.0f, 0.0f, 0.0f, 10.0f, 10.0f}
+#define ARM_GAIN_J1                   {1.1f, 0.0f, 16.0f, 0.0f, 0.0f, 20.0f, 20.0f}
+#define ARM_GAIN_J2                   {0.9f, 0.0f, 14.0f, 0.0f, 0.0f, 10.0f, 10.0f}
 #define ARM_GAIN_J3                   {0.15f, 0.0f, 1.5f, 0.0f, 0.0f, 4.0f, 4.0f}
 #define ARM_GAIN_J4                   {0.1f, 0.0001f, 1.0f, 0.0f, 2000.0f, 2.0f, 2.0f}
 #define ARM_GAIN_J5                   {0.1f, 0.0001f, 1.0f, 0.0f, 2000.0f, 2.0f, 2.0f}
@@ -213,6 +213,8 @@ static const float armGravityBeta[ARM_GRAVITY_BETA_DIM_OF(ARM_JOINT_NUM)] = {
 #define ARM_IK_MAX_LIMIT_PASSES       4         //关节越位最大次数
 #define ARM_IK_MAX_LEAD_DEG           1000.0    //指令领先实测角的上限
 #define ARM_IK_WEIGHT                 {1.0f, 1.0f, 1.0f, 1.0f, 0.5f, 0.5f}  //关节权重，越大越不愿动
+#define ARM_IK_SING_ANGLE_DEG         3.0f      //腕/肘接近奇异角度（pitch 距 0/180 小于它）
+#define ARM_IK_SING_RADIUS_M          0.01f     //六轴肩奇异：腕心距 J0 轴线小于它
 
 //ARM_TRAJ：总耗时 T（秒，所有关节共用，峰值速度 = 1.5 * 该关节位移 / T）和更新周期（必须与 Arm 任务周期一致，当前 2 ms）
 #define ARM_TRAJ_DURATION_S           2.0f
@@ -365,6 +367,12 @@ static void Module_ArmInit(void)
                     .max_lead_deg = ARM_IK_MAX_LEAD_DEG,
                 },
                 .weight = ARM_IK_WEIGHT,
+                .singular =
+                {
+                    .angle_deg = ARM_IK_SING_ANGLE_DEG,
+                    .radius_m = ARM_IK_SING_RADIUS_M,
+                },
+                .type = ARM_IK_TYPE_ANALYTIC,   /* 逆解策略：ARM_IK_TYPE_ANALYTIC 解析 / ARM_IK_TYPE_NUMERIC 数值；构型不支持解析时自动回落数值 */
             },
             .traj =
             {
