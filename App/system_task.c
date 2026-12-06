@@ -66,7 +66,7 @@ void MusicTask(void *argument)
 {
     (void)argument;
 
-    play_song(&Haruhikage_song);
+    //play_song(&SilhouetteDance_song);
 
     for (;;)
     {
@@ -179,7 +179,7 @@ static void Arm_RcStateSync(Arm_t *arm)
 
     if (auto_debug != 0U)
     {
-        if (command.switch_left == DT7_RC_SW_MID && command.switch_right == DT7_RC_SW_UP)
+        if (command.switch_left == DT7_RC_SW_DOWN && command.switch_right == DT7_RC_SW_UP)
         {
             (void)Arm_SetState(arm, ARM_AUTO1);
         }

@@ -87,9 +87,9 @@ static void Module_MonitorInit(void)
 #define ARM_LIMIT_J0                  {(-360.5f), 360.5f, 30.0f}
 #define ARM_LIMIT_J1                  {(-173.0f), (-80.0f), 30.0f}
 #define ARM_LIMIT_J2                  {(-92.0f), 74.0f, 30.0f}
-#define ARM_LIMIT_J3                  {(-180.0f), 180.0f, 60.0f}
+#define ARM_LIMIT_J3                  {(-360.0f), 360.0f, 60.0f}
 #define ARM_LIMIT_J4                  {(-90.0f), 90.0f, 60.0f}
-#define ARM_LIMIT_J5                  {(-180.0f), 180.0f, 60.0f}
+#define ARM_LIMIT_J5                  {(-360.0f), 360.0f, 60.0f}
 
 //关节 PID 参数，每行：kp, ki, kd, d_alpha, sum_error_max, output_max, total_output_max，单位 deg -> N*m
 //初始全 0：输出恒为 0，使能后也不出力矩，整定后再填
@@ -160,8 +160,8 @@ static void Module_MonitorInit(void)
 #define ARM_GRIPPER_HOLD_TORQUE_NM    0.5f      //抓取成功后保持的正力矩
 #define ARM_GRIPPER_RELEASE_TORQUE_NM 0.3f      //松开输出 -该值
 #define ARM_GRIPPER_STALL_SPEED_DPS   3.0f     //堵转速度阈值 deg/s，|omega| 小于它算堵转
-#define ARM_GRIPPER_RANGE_MIN_DEG     -115.0f     //合适到位区间下限，夹爪电机多圈角 deg
-#define ARM_GRIPPER_RANGE_MAX_DEG     -90.0f     //合适到位区间上限
+#define ARM_GRIPPER_RANGE_MIN_DEG     -45.0f     //合适到位区间下限，夹爪电机多圈角 deg
+#define ARM_GRIPPER_RANGE_MAX_DEG     -0.0f     //合适到位区间上限
 #define ARM_GRIPPER_STALL_TIME_S      0.5f      //区间内堵转持续多久判定抓取成功；成功后条件丢失持续多久判定脱落
 #define ARM_GRIPPER_GRASP_TIMEOUT_S   1.0f      //抓取中超时未成功回松开
 
@@ -175,10 +175,25 @@ static void Module_MonitorInit(void)
 #define ARM_AUTO3_MAX_POS_ERR_M       0.02f   //位置误差超过该值时暂停推进圆周角
 
 /* ARM_AUTO2：圆心在进入时 TCP 系 XZ 平面内，转轴 = 进入时 TCP_X；进入时的 TCP -Z 刷新为 AUTO3 的转轴 */
-#define ARM_AUTO2_CENTER_X_M          (-0.108f)   //圆心在 TCP 系 X（米）
-#define ARM_AUTO2_CENTER_Z_M          (-0.169f)   //圆心在 TCP 系 Z（米）
+#define ARM_AUTO2_CENTER_X_M          (-0.169f)   //圆心在 TCP 系 X（米）
+#define ARM_AUTO2_CENTER_Z_M          0.108f   //圆心在 TCP 系 Z（米）
 #define ARM_AUTO2_RATE_DPS            20.0f       //CH1 满杆时圆周角速度
 #define ARM_AUTO2_MAX_POS_ERR_M       0.02f       //位置误差超过该值时暂停推进圆周角
+
+/* ARM_AUTO1：科技核心初始对准 + 沿科技核心 z 轴直线探测参数 */
+#define ARM_AUTO1_R0_M                0.075f      //入口抓取距离初始值
+#define ARM_AUTO1_RATE_MPS            0.02f       //CH1 满杆时沿 core_z 正方向的指令线速度
+#define ARM_AUTO1_THETA_Q             1e-6f       //角度过程噪声方差（每周期）
+#define ARM_AUTO1_THETA_R0            2e-3f       //角度观测噪声方差
+#define ARM_AUTO1_MIN_TRAVEL_M        0.003f      //位移小于该值时方向观测不可靠，跳过本周期更新
+#define ARM_AUTO1_ORIGIN_OFFSET_M     0.100f      //科技核心坐标系原点沿 core_x 的偏移
+#define ARM_AUTO1_GRASP_OFFSET_M      0.069f      //O2/O3 圆心相对原点沿 core_x 的偏移
+#define ARM_AUTO1_R_Q                 1e-8f       //r 的过程噪声方差（每周期）
+#define ARM_AUTO1_R_R0                1e-4f       //r 的观测噪声方差
+#define ARM_AUTO1_R_P0                1e-4f       //r 的初始（先验）方差
+#define ARM_AUTO1_R_FIXED             1           //1：r 固定为 ARM_AUTO1_R0_M，不再估计；0：AUTO2/AUTO3 用标量 KF 估计 r
+#define ARM_AUTO1_MAX_POS_ERR_M       0.02f       //位置误差超过该值时暂停继续推进（无法后退）
+#define ARM_AUTO1_FF_FORCE_CFG_N      5.0f        //CH1 推进时沿 core_z 正方向的前馈力（N）
 
 static const float armGravityPi[ARM_GRAVITY_PI_DIM_OF(ARM_JOINT_NUM)] = {
     0.0f, 0.0f, 0.0f, 0.0f,                                      //link0
@@ -349,6 +364,22 @@ static void Module_ArmInit(void)
                 .center_z_m = ARM_AUTO2_CENTER_Z_M,
                 .rate_dps = ARM_AUTO2_RATE_DPS,
                 .max_pos_err_m = ARM_AUTO2_MAX_POS_ERR_M,
+            },
+            .auto1 =
+            {
+                .r0_m = ARM_AUTO1_R0_M,
+                .rate_mps = ARM_AUTO1_RATE_MPS,
+                .theta_q = ARM_AUTO1_THETA_Q,
+                .theta_r0 = ARM_AUTO1_THETA_R0,
+                .min_travel_m = ARM_AUTO1_MIN_TRAVEL_M,
+                .max_pos_err_m = ARM_AUTO1_MAX_POS_ERR_M,
+                .ff_force_n = ARM_AUTO1_FF_FORCE_CFG_N,
+                .origin_offset_m = ARM_AUTO1_ORIGIN_OFFSET_M,
+                .grasp_offset_m = ARM_AUTO1_GRASP_OFFSET_M,
+                .r_q = ARM_AUTO1_R_Q,
+                .r_r0 = ARM_AUTO1_R_R0,
+                .r_p0 = ARM_AUTO1_R_P0,
+                .r_fixed = ARM_AUTO1_R_FIXED,
             },
             .gravity =
             {

@@ -201,6 +201,8 @@ project:
         - file: ../LibSE/Module/Arm/arm_kinematics.h
         - file: ../LibSE/Module/Arm/arm_ik.c
         - file: ../LibSE/Module/Arm/arm_ik.h
+        - file: ../LibSE/Module/Arm/arm_auto.c
+        - file: ../LibSE/Module/Arm/arm_auto.h
         - file: ../LibSE/Module/Shooter/shooter.c
         - file: ../LibSE/Module/Shooter/shooter.h
         - file: ../LibSE/Module/Stir/stir.c
