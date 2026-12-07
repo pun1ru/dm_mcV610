@@ -4,6 +4,7 @@
 #include "WS2812.h"
 #include "comm_init.h"
 #include "monitor_actions.h"
+#include "station_rc.h"
 #include "system_define.h"
 #include "system_instance.h"
 #include "task.h"
@@ -75,5 +76,40 @@ void UartTransmitTask(void *argument)
         Comm_ProcessUartTransmit();
         Monitor_Heartbeat(uart_tx_heartbeat);
         vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(TASK_UART_TRANSMIT_PERIOD_MS));
+    }
+}
+
+void StationTask(void *argument)
+{
+    TickType_t last_wake;
+    StationRc_t stationRc;
+
+    (void)argument;
+    Station_RcInit(&stationRc);
+    last_wake = xTaskGetTickCount();
+
+    for (;;)
+    {
+        const uint32_t now_ms =
+            (uint32_t)(xTaskGetTickCount() * (TickType_t)portTICK_PERIOD_MS);
+        const bool rc_online =
+            RC_Remote_IsOnline(&rc_receiver, now_ms, RC_DBUS_ONLINE_TIMEOUT_MS) != 0U;
+        DT7RecData raw = {0};
+        DT7CmdData command = {0};
+        const bool rc_valid =
+            rc_online && RC_Remote_Read(&rc_receiver, &raw, &command) != 0U;
+
+        Monitor_CycleBegin(station_heartbeat);
+        (void)Station_RcSync(&systemStation, &stationRc, rc_valid,
+                             rc_valid ? &command : NULL);
+        Station_Run(&systemStation);
+        Monitor_CycleEnd(station_heartbeat);
+        Monitor_Heartbeat(station_heartbeat);
+        vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(TASK_STATION_PERIOD_MS));
+        if ((TickType_t)(xTaskGetTickCount() - last_wake) >=
+            pdMS_TO_TICKS(TASK_STATION_PERIOD_MS))
+        {
+            last_wake = xTaskGetTickCount();
+        }
     }
 }

@@ -26,6 +26,8 @@ static void Board_TaskCreate(void)
                 TASK_CAN_TRANSMIT_PRIORITY, &CanTransmitTaskHandle);
     xTaskCreate(UartTransmitTask, "UartTransmitTask", TASK_UART_TRANSMIT_STACK_SIZE, NULL,
                 TASK_UART_TRANSMIT_PRIORITY, &UartTransmitTaskHandle);
+    xTaskCreate(StationTask, "StationTask", TASK_STATION_STACK_SIZE, NULL,
+                TASK_STATION_PRIORITY, &StationTaskHandle);
 }
 
 /*--------------------------------------入口--------------------------------------*/

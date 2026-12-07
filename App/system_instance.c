@@ -12,11 +12,14 @@ RC_Remote_t rc_receiver;
 
 /*--------------------------------------模块实例--------------------------------------*/
 Monitor_t systemMonitor;
+Station_t systemStation;
 
 /*--------------------------------------任务实例--------------------------------------*/
 MonitorHeartbeat_t can_tx_heartbeat;
 MonitorHeartbeat_t uart_tx_heartbeat;
+MonitorHeartbeat_t station_heartbeat;
 
 TaskHandle_t MonitorTaskHandle;
 TaskHandle_t CanTransmitTaskHandle;
 TaskHandle_t UartTransmitTaskHandle;
+TaskHandle_t StationTaskHandle;

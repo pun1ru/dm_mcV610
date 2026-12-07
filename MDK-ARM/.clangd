@@ -1,10 +1,2 @@
 CompileFlags:
-  CompilationDatabase: e:\rm\7axisArm\Real\DIYcontroller\MDK-ARM\out\dm_mcV610\dm_mcV610
-
----
-If:
-  PathMatch: .*\.(c|C|h)$
-CompileFlags:
-  Add:
-    - -include
-    - e:\rm\7axisArm\Real\DIYcontroller\MDK-ARM\out\dm_mcV610\dm_mcV610\compile_macros_c.h
+  CompilationDatabase: E:/rm/7axisArm/Real/station/MDK-ARM/out/dm_mcV610/dm_mcV610

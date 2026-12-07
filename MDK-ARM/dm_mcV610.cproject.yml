@@ -38,6 +38,7 @@ project:
         - ../LibSE/Module/INS
         - ../LibSE/Module/Gimbal
         - ../LibSE/Module/Arm
+        - ../LibSE/Module/Station
         - ../LibSE/Module/Debug
         - ../LibSE/Module/Host
         - ../LibSE/Module/Shooter
@@ -193,6 +194,16 @@ project:
         - file: ../LibSE/Module/Arm/arm_jointctrl.h
         - file: ../LibSE/Module/Arm/arm_kinematics.c
         - file: ../LibSE/Module/Arm/arm_kinematics.h
+        - file: ../LibSE/Module/Station/station.c
+        - file: ../LibSE/Module/Station/station.h
+        - file: ../LibSE/Module/Station/station_dynamics.c
+        - file: ../LibSE/Module/Station/station_dynamics.h
+        - file: ../LibSE/Module/Station/station_jointctrl.c
+        - file: ../LibSE/Module/Station/station_jointctrl.h
+        - file: ../LibSE/Module/Station/station_kinematics.c
+        - file: ../LibSE/Module/Station/station_kinematics.h
+        - file: ../LibSE/Module/Station/station_rc.c
+        - file: ../LibSE/Module/Station/station_rc.h
         - file: ../LibSE/Module/Debug/debug.c
         - file: ../LibSE/Module/Debug/debug.h
         - file: ../LibSE/Module/DIY/diy.c

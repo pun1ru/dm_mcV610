@@ -1,0 +1,63 @@
+CompileFlags:
+  CompilationDatabase: E:/rm/7axisArm/Real/station/MDK-ARM/out/dm_mcV610/dm_mcV610
+  Add:
+    - --target=arm-none-eabi
+    - -std=c99
+    - -mcpu=cortex-m7
+    - -mthumb
+    - -mfpu=fpv5-d16
+    - -mfloat-abi=hard
+    - -DUSE_HAL_DRIVER
+    - -DSTM32H723xx
+    - -IC:/Users/liaoz/AppData/Local/Arm/Packs/ARM/CMSIS/5.9.0/CMSIS/Core/Include
+    - -IE:/rm/7axisArm/Real/station/Core/Inc
+    - -IE:/rm/7axisArm/Real/station/App
+    - -IE:/rm/7axisArm/Real/station/LibSE/BSP/CAN
+    - -IE:/rm/7axisArm/Real/station/LibSE/BSP/DWT
+    - -IE:/rm/7axisArm/Real/station/LibSE/BSP/PWM
+    - -IE:/rm/7axisArm/Real/station/LibSE/BSP/SPI
+    - -IE:/rm/7axisArm/Real/station/LibSE/BSP/UART
+    - -IE:/rm/7axisArm/Real/station/LibSE/Drivers/Buzzer
+    - -IE:/rm/7axisArm/Real/station/LibSE/Drivers/Bmi088
+    - -IE:/rm/7axisArm/Real/station/LibSE/Drivers/Motor
+    - -IE:/rm/7axisArm/Real/station/LibSE/Drivers/Motor/DMMotor
+    - -IE:/rm/7axisArm/Real/station/LibSE/Drivers/Motor/LKMotor
+    - -IE:/rm/7axisArm/Real/station/LibSE/Drivers/Motor/RMMotor
+    - -IE:/rm/7axisArm/Real/station/LibSE/Drivers/RC/DT7
+    - -IE:/rm/7axisArm/Real/station/LibSE/Drivers/RC/VT13
+    - -IE:/rm/7axisArm/Real/station/LibSE/Drivers/Referee
+    - -IE:/rm/7axisArm/Real/station/LibSE/Drivers/UI
+    - -IE:/rm/7axisArm/Real/station/LibSE/Drivers/WS2812
+    - -IE:/rm/7axisArm/Real/station/LibSE/Algorithm/Control/ADRC
+    - -IE:/rm/7axisArm/Real/station/LibSE/Algorithm/Control/PID
+    - -IE:/rm/7axisArm/Real/station/LibSE/Algorithm/Dynamics
+    - -IE:/rm/7axisArm/Real/station/LibSE/Algorithm/INS/Madgwick
+    - -IE:/rm/7axisArm/Real/station/LibSE/Algorithm/Kinematics
+    - -IE:/rm/7axisArm/Real/station/LibSE/Algorithm/Math
+    - -IE:/rm/7axisArm/Real/station/LibSE/Algorithm/Process/ekf
+    - -IE:/rm/7axisArm/Real/station/LibSE/Algorithm/Process/kalman_filter
+    - -IE:/rm/7axisArm/Real/station/LibSE/Module/Arm
+    - -IE:/rm/7axisArm/Real/station/LibSE/Module/Debug
+    - -IE:/rm/7axisArm/Real/station/LibSE/Module/Gimbal
+    - -IE:/rm/7axisArm/Real/station/LibSE/Module/Host
+    - -IE:/rm/7axisArm/Real/station/LibSE/Module/INS
+    - -IE:/rm/7axisArm/Real/station/LibSE/Module/Monitor
+    - -IE:/rm/7axisArm/Real/station/LibSE/Module/Shooter
+    - -IE:/rm/7axisArm/Real/station/LibSE/Module/Station
+    - -IE:/rm/7axisArm/Real/station/LibSE/Module/Stir
+    - -IE:/rm/7axisArm/Real/station/Drivers/STM32H7xx_HAL_Driver/Inc
+    - -IE:/rm/7axisArm/Real/station/Drivers/STM32H7xx_HAL_Driver/Inc/Legacy
+    - -IE:/rm/7axisArm/Real/station/Drivers/CMSIS/Device/ST/STM32H7xx/Include
+    - -IE:/rm/7axisArm/Real/station/Drivers/CMSIS/Include
+    - -IE:/rm/7axisArm/Real/station/Middlewares/Third_Party/FreeRTOS/Source/include
+    - -IE:/rm/7axisArm/Real/station/Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS
+    - -IE:/rm/7axisArm/Real/station/Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F
+---
+If:
+  PathMatch: .*\.(c|C|h)$
+CompileFlags:
+  Add:
+    - -Wno-unknown-attributes
+    - -Wno-ignored-attributes
+    - -Wno-invalid-constexpr
+    - -Wno-unused-command-line-argument

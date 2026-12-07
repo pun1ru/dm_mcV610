@@ -7,5 +7,6 @@
 void MonitorTask(void *argument);
 void CanTransmitTask(void *argument);
 void UartTransmitTask(void *argument);
+void StationTask(void *argument);
 
 #endif
