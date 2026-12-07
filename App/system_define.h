@@ -12,6 +12,7 @@
 #define TASK_CAN_TRANSMIT_PERIOD_MS   1U//空闲时等待队列数据的超时时间，实际上是有数据入队列就发送
 #define TASK_UART_TRANSMIT_PERIOD_MS  2U
 #define TASK_STATION_PERIOD_MS        2U
+#define HOST_STATE_DIVIDER            5U   /* 与 smallOrange 一致：2 ms 任务周期 / 5 = 100 Hz 上报 */
 #define MONITOR_CAN_TX_TIMEOUT_MS     20U
 #define MONITOR_UART_TX_TIMEOUT_MS    20U
 #define MONITOR_STATION_TIMEOUT_MS    20U

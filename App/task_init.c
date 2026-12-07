@@ -6,6 +6,7 @@
 #include "comm_init.h"
 #include "ipc_init.h"
 #include "module_init.h"
+#include "motor_init.h"
 #include "system_define.h"
 #include "system_instance.h"
 #include "system_task.h"
@@ -36,6 +37,7 @@ void Board_Init(void)
     Base_Init();
     Ipc_Init();
     Comm_Register();
+    Motor_Init();
     Module_Init();
     Board_TaskCreate();
     Comm_Start();

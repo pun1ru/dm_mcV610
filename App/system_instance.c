@@ -13,6 +13,11 @@ RC_Remote_t rc_receiver;
 /*--------------------------------------模块实例--------------------------------------*/
 Monitor_t systemMonitor;
 Station_t systemStation;
+Host_t hostInstance;
+
+LKMotor_t stationJ0Motor;
+LKMotor_t stationJ1Motor;
+LKMotor_t stationJ2Motor;
 
 /*--------------------------------------任务实例--------------------------------------*/
 MonitorHeartbeat_t can_tx_heartbeat;

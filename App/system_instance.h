@@ -2,6 +2,7 @@
 #define SYSTEM_INSTANCE_H
 
 #include "CAN_driver.h"
+#include "host.h"
 #include "monitor.h"
 #include "queue.h"
 #include "referee.h"
@@ -38,6 +39,10 @@ extern RC_Remote_t rc_receiver;
 
 extern Monitor_t systemMonitor;
 extern Station_t systemStation;
+extern Host_t hostInstance;
+extern LKMotor_t stationJ0Motor;
+extern LKMotor_t stationJ1Motor;
+extern LKMotor_t stationJ2Motor;
 extern MonitorHeartbeat_t can_tx_heartbeat;
 extern MonitorHeartbeat_t uart_tx_heartbeat;
 extern MonitorHeartbeat_t station_heartbeat;
