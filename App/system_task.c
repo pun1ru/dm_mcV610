@@ -4,6 +4,7 @@
 #include "WS2812.h"
 #include "comm_init.h"
 #include "monitor_actions.h"
+#include "steer.h"
 #include "system_define.h"
 #include "system_instance.h"
 #include "task.h"
@@ -48,6 +49,23 @@ void MonitorTask(void *argument)
         {
             last_wake = xTaskGetTickCount();
         }
+    }
+}
+
+void SteerTask(void *argument)
+{
+    TickType_t last_wake;
+
+    (void)argument;
+    last_wake = xTaskGetTickCount();
+
+    for (;;)
+    {
+        Monitor_CycleBegin(steer_heartbeat);
+        steer_run(&steerInstance);
+        Monitor_CycleEnd(steer_heartbeat);
+        Monitor_Heartbeat(steer_heartbeat);
+        vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(TASK_STEER_PERIOD_MS));
     }
 }
 

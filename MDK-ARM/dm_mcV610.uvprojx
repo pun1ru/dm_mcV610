@@ -341,7 +341,7 @@
               <MiscControls></MiscControls>
               <Define>USE_HAL_DRIVER,STM32H723xx</Define>
               <Undefine></Undefine>
-              <IncludePath>../Core/Inc;../LibSE/BSP/CAN;../LibSE/BSP/SPI;../LibSE/BSP/PWM;../LibSE/BSP/UART;../LibSE/BSP/DWT;../LibSE/Drivers/Buzzer;../LibSE/Drivers/WS2812;../LibSE/Drivers/Bmi088;../LibSE/Drivers/Referee;../LibSE/Drivers/RC/DT7;../LibSE/Drivers/RC/VT13;../LibSE/Drivers/UI;../LibSE/Drivers/Motor;../LibSE/Drivers/Motor/DMMotor;../LibSE/Drivers/Motor/LKMotor;../LibSE/Drivers/Motor/RMMotor;../LibSE/Algorithm/Math;../LibSE/Algorithm/Control/PID;../LibSE/Algorithm/Control/ADRC;../LibSE/Algorithm/Process/kalman_filter;../LibSE/Algorithm/Process/ekf;../LibSE/Algorithm/INS/Madgwick;../LibSE/Algorithm/Kinematics;../LibSE/Algorithm/Dynamics;../LibSE/Module/INS;../LibSE/Module/Gimbal;../LibSE/Module/Arm;../LibSE/Module/Debug;../LibSE/Module/Host;../LibSE/Module/Shooter;../LibSE/Module/Stir;../LibSE/Module/Monitor;../LibSE/minimal_state;../App;../Drivers/STM32H7xx_HAL_Driver/Inc;../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32H7xx/Include;../Drivers/CMSIS/Include;../USB_DEVICE/App;../USB_DEVICE/Target;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F;../Middlewares/ST/STM32_USB_Device_Library/Core/Inc;../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc</IncludePath>
+              <IncludePath>../Core/Inc;../LibSE/BSP/CAN;../LibSE/BSP/SPI;../LibSE/BSP/PWM;../LibSE/BSP/UART;../LibSE/BSP/DWT;../LibSE/BSP/GPIO;../LibSE/Drivers/Buzzer;../LibSE/Drivers/WS2812;../LibSE/Drivers/Bmi088;../LibSE/Drivers/Referee;../LibSE/Drivers/RC/DT7;../LibSE/Drivers/RC/VT13;../LibSE/Drivers/UI;../LibSE/Drivers/Motor;../LibSE/Drivers/Motor/DMMotor;../LibSE/Drivers/Motor/LKMotor;../LibSE/Drivers/Motor/RMMotor;../LibSE/Algorithm/Math;../LibSE/Algorithm/Control/PID;../LibSE/Algorithm/Control/ADRC;../LibSE/Algorithm/Process/kalman_filter;../LibSE/Algorithm/Process/ekf;../LibSE/Algorithm/INS/Madgwick;../LibSE/Algorithm/Kinematics;../LibSE/Algorithm/Dynamics;../LibSE/Module/INS;../LibSE/Module/Gimbal;../LibSE/Module/Arm;../LibSE/Module/Station;../LibSE/Module/Debug;../LibSE/Module/Host;../LibSE/Module/Shooter;../LibSE/Module/Stir;../LibSE/Module/Steer;../LibSE/Module/Monitor;../LibSE/minimal_state;../App;../Drivers/STM32H7xx_HAL_Driver/Inc;../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32H7xx/Include;../Drivers/CMSIS/Include;../USB_DEVICE/App;../USB_DEVICE/Target;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F;../Middlewares/ST/STM32_USB_Device_Library/Core/Inc;../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -470,6 +470,86 @@
               <FileType>5</FileType>
               <FilePath>../LibSE/Algorithm/Process/kalman_filter/kalman_filter.h</FilePath>
             </File>
+            <File>
+              <FileName>ik_analytic.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/Algorithm/Kinematics/ik_analytic.c</FilePath>
+            </File>
+            <File>
+              <FileName>ik_analytic.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/Algorithm/Kinematics/ik_analytic.h</FilePath>
+            </File>
+            <File>
+              <FileName>ik_analytic6.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/Algorithm/Kinematics/ik_analytic6.c</FilePath>
+            </File>
+            <File>
+              <FileName>ik_analytic6.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/Algorithm/Kinematics/ik_analytic6.h</FilePath>
+            </File>
+            <File>
+              <FileName>ik_srs7.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/Algorithm/Kinematics/ik_srs7.c</FilePath>
+            </File>
+            <File>
+              <FileName>ik_srs7.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/Algorithm/Kinematics/ik_srs7.h</FilePath>
+            </File>
+            <File>
+              <FileName>traj_cartesian.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/Algorithm/Kinematics/traj_cartesian.c</FilePath>
+            </File>
+            <File>
+              <FileName>traj_cartesian.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/Algorithm/Kinematics/traj_cartesian.h</FilePath>
+            </File>
+            <File>
+              <FileName>traj_joint.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/Algorithm/Kinematics/traj_joint.c</FilePath>
+            </File>
+            <File>
+              <FileName>traj_joint.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/Algorithm/Kinematics/traj_joint.h</FilePath>
+            </File>
+            <File>
+              <FileName>tcp_force.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/Algorithm/Dynamics/tcp_force.c</FilePath>
+            </File>
+            <File>
+              <FileName>tcp_force.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/Algorithm/Dynamics/tcp_force.h</FilePath>
+            </File>
+            <File>
+              <FileName>tcp_force6.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/Algorithm/Dynamics/tcp_force6.c</FilePath>
+            </File>
+            <File>
+              <FileName>tcp_force6.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/Algorithm/Dynamics/tcp_force6.h</FilePath>
+            </File>
+            <File>
+              <FileName>tcp_force7.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/Algorithm/Dynamics/tcp_force7.c</FilePath>
+            </File>
+            <File>
+              <FileName>tcp_force7.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/Algorithm/Dynamics/tcp_force7.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -494,6 +574,16 @@
               <FileName>bsp_dwt.h</FileName>
               <FileType>5</FileType>
               <FilePath>../LibSE/BSP/DWT/bsp_dwt.h</FilePath>
+            </File>
+            <File>
+              <FileName>bsp_gpio.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/BSP/GPIO/bsp_gpio.c</FilePath>
+            </File>
+            <File>
+              <FileName>bsp_gpio.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/BSP/GPIO/bsp_gpio.h</FilePath>
             </File>
             <File>
               <FileName>bsp_pwm.c</FileName>
@@ -776,6 +866,66 @@
               <FilePath>../LibSE/Module/Arm/arm_ik.h</FilePath>
             </File>
             <File>
+              <FileName>arm_auto.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/Module/Arm/arm_auto.c</FilePath>
+            </File>
+            <File>
+              <FileName>arm_auto.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/Module/Arm/arm_auto.h</FilePath>
+            </File>
+            <File>
+              <FileName>station.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/Module/Station/station.c</FilePath>
+            </File>
+            <File>
+              <FileName>station.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/Module/Station/station.h</FilePath>
+            </File>
+            <File>
+              <FileName>station_dynamics.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/Module/Station/station_dynamics.c</FilePath>
+            </File>
+            <File>
+              <FileName>station_dynamics.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/Module/Station/station_dynamics.h</FilePath>
+            </File>
+            <File>
+              <FileName>station_jointctrl.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/Module/Station/station_jointctrl.c</FilePath>
+            </File>
+            <File>
+              <FileName>station_jointctrl.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/Module/Station/station_jointctrl.h</FilePath>
+            </File>
+            <File>
+              <FileName>station_kinematics.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/Module/Station/station_kinematics.c</FilePath>
+            </File>
+            <File>
+              <FileName>station_kinematics.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/Module/Station/station_kinematics.h</FilePath>
+            </File>
+            <File>
+              <FileName>station_rc.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/Module/Station/station_rc.c</FilePath>
+            </File>
+            <File>
+              <FileName>station_rc.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/Module/Station/station_rc.h</FilePath>
+            </File>
+            <File>
               <FileName>shooter.c</FileName>
               <FileType>1</FileType>
               <FilePath>../LibSE/Module/Shooter/shooter.c</FilePath>
@@ -794,6 +944,16 @@
               <FileName>stir.h</FileName>
               <FileType>5</FileType>
               <FilePath>../LibSE/Module/Stir/stir.h</FilePath>
+            </File>
+            <File>
+              <FileName>steer.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/Module/Steer/steer.c</FilePath>
+            </File>
+            <File>
+              <FileName>steer.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/Module/Steer/steer.h</FilePath>
             </File>
             <File>
               <FileName>debug.c</FileName>
@@ -911,6 +1071,16 @@
               <FilePath>../App/comm_init.c</FilePath>
             </File>
             <File>
+              <FileName>motor_init.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../App/motor_init.h</FilePath>
+            </File>
+            <File>
+              <FileName>motor_init.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../App/motor_init.c</FilePath>
+            </File>
+            <File>
               <FileName>module_init.h</FileName>
               <FileType>5</FileType>
               <FilePath>../App/module_init.h</FilePath>
@@ -919,6 +1089,16 @@
               <FileName>module_init.c</FileName>
               <FileType>1</FileType>
               <FilePath>../App/module_init.c</FilePath>
+            </File>
+            <File>
+              <FileName>monitor_actions.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../App/monitor_actions.h</FilePath>
+            </File>
+            <File>
+              <FileName>monitor_actions.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../App/monitor_actions.c</FilePath>
             </File>
           </Files>
         </Group>

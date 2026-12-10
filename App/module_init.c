@@ -1,6 +1,7 @@
 #include "module_init.h"
 
 #include "monitor_actions.h"
+#include "steer.h"
 #include "system_define.h"
 #include "system_instance.h"
 
@@ -27,6 +28,15 @@ static const MonitorTaskConfig_t monitorTasks[] =
         .context = NULL,
         .heartbeat = &uart_tx_heartbeat,
     },
+    {
+        .name = "Steer",
+        .task_handle = &SteerTaskHandle,
+        .period_ms = TASK_STEER_PERIOD_MS,
+        .timeout_ms = MONITOR_STEER_TIMEOUT_MS,
+        .on_event = MonitorAction_OnTaskEvent,
+        .context = NULL,
+        .heartbeat = &steer_heartbeat,
+    },
 };
 
 static void Module_MonitorInit(void)
@@ -48,4 +58,5 @@ static void Module_MonitorInit(void)
 void Module_Init(void)
 {
     Module_MonitorInit();
+    steer_init(&steerInstance);
 }

@@ -6,6 +6,7 @@
 #include "queue.h"
 #include "referee.h"
 #include "remote_control.h"
+#include "steer.h"
 #include "task.h"
 #include "uart_driver.h"
 
@@ -36,10 +37,13 @@ extern Referee_t referee_receiver;
 extern RC_Remote_t rc_receiver;
 
 extern Monitor_t systemMonitor;
+extern Steer_t steerInstance;
 extern MonitorHeartbeat_t can_tx_heartbeat;
 extern MonitorHeartbeat_t uart_tx_heartbeat;
+extern MonitorHeartbeat_t steer_heartbeat;
 extern TaskHandle_t MonitorTaskHandle;
 extern TaskHandle_t CanTransmitTaskHandle;
 extern TaskHandle_t UartTransmitTaskHandle;
+extern TaskHandle_t SteerTaskHandle;
 
 #endif
