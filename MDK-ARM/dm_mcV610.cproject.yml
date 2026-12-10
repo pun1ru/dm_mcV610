@@ -228,6 +228,8 @@ project:
         - file: ../App/ipc_init.c
         - file: ../App/comm_init.h
         - file: ../App/comm_init.c
+        - file: ../App/motor_init.h
+        - file: ../App/motor_init.c
         - file: ../App/module_init.h
         - file: ../App/module_init.c
         - file: ../App/monitor_actions.h
