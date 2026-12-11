@@ -22,7 +22,7 @@
 
 ## 2. 关键观测手段
 
-`LibSE/BSP/CAN/CAN_driver.c` 里的 `canDebug` 逐 ID 统计表（`#define CAN_DEBUG_TRACE 1`）是这次的主要工具，每个 ID 记：
+`LibSE/BSP/STM32H7/CAN/CAN_driver.c` 里的 `canDebug` 逐 ID 统计表（`#define CAN_DEBUG_TRACE 1`）是这次的主要工具，每个 ID 记：
 
 ```
 enqueue_req  请求入队次数
@@ -256,8 +256,8 @@ CAN2 0x146 (J6) → 3/3    ✅
 
 | 位置 | 内容 | 建议 |
 |---|---|---|
-| `LibSE/BSP/CAN/CAN_driver.c` | `#define CAN_DEBUG_TRACE 1` 及整套 `canDebug` / `CanDebug_*` | 确认完可以关掉，减少中断里的开销 |
-| `LibSE/BSP/CAN/CAN_driver.h` | `g_isr_msp_min`、`CAN_ISR_STACK_SAMPLE()` | 删除 |
+| `LibSE/BSP/STM32H7/CAN/CAN_driver.c` | `#define CAN_DEBUG_TRACE 1` 及整套 `canDebug` / `CanDebug_*` | 确认完可以关掉，减少中断里的开销 |
+| `LibSE/BSP/STM32H7/CAN/CAN_driver.h` | `g_isr_msp_min`、`CAN_ISR_STACK_SAMPLE()` | 删除 |
 | `Core/Src/main.c` | `CrashRecord_t` / `g_crash` 黑匣子 | 建议保留，成本极低 |
 | `Core/Src/freertos.c` | `g_stack_overflow_count` / `g_stack_overflow_task` | 建议保留 |
 | `MDK-ARM/startup_stm32h723xx.s` | `Stack_Size` 已由 `0x400` 改为 `0x1000` | 建议保留 |
@@ -304,7 +304,7 @@ CAN2 0x146 (J6) → 3/3    ✅
 
 1. `dm_mcV610.ioc`：FDCAN1/2/3 的 `AutoRetransmission` 改为 `ENABLE`；
 2. `Core/Src/fdcan.c`：生成配置改为 `ENABLE`，并保留 USER CODE 区的清 DAR 作为防御；
-3. `LibSE/BSP/CAN/CAN_driver.c`：`CAN_Recover()` 在 `HAL_FDCAN_Init()` 前强制
+3. `LibSE/BSP/STM32H7/CAN/CAN_driver.c`：`CAN_Recover()` 在 `HAL_FDCAN_Init()` 前强制
    `hcan->Init.AutoRetransmission = ENABLE`，保证运行中的自动恢复不会再关闭重发。
 
 验证时不能只看上电后的 `FDCAN2->CCCR`；还应人为制造一次恢复或读 `systemMonitor` 的

@@ -179,8 +179,8 @@ TIM4 时基 / FreeRTOS 调度 / 全部 FDCAN 收发 —— 同一瞬间全停
 
    | 位置 | 内容 |
    |---|---|
-   | `LibSE/BSP/CAN/CAN_driver.c` | `#define CAN_DEBUG_TRACE 1`，整套 `canDebug` / `CanDebug_*` 统计 |
-   | `LibSE/BSP/CAN/CAN_driver.h` / `.c` | `g_isr_msp_min`、`CAN_ISR_STACK_SAMPLE()` |
+   | `LibSE/BSP/STM32H7/CAN/CAN_driver.c` | `#define CAN_DEBUG_TRACE 1`，整套 `canDebug` / `CanDebug_*` 统计 |
+   | `LibSE/BSP/STM32H7/CAN/CAN_driver.h` / `.c` | `g_isr_msp_min`、`CAN_ISR_STACK_SAMPLE()` |
    | `Core/Src/main.c` | `CrashRecord_t` / `g_crash` 黑匣子（建议保留一段时间，成本极低） |
    | `Core/Src/freertos.c` | `g_stack_overflow_count` / `g_stack_overflow_task` |
    | `MDK-ARM/startup_stm32h723xx.s` | `Stack_Size` 已从 `0x400` 改为 `0x1000`（建议保留） |

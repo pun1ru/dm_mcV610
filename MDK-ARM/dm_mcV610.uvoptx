@@ -554,7 +554,7 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>../LibSE/BSP/CAN/CAN_driver.c</PathWithFileName>
+      <PathWithFileName>../LibSE/BSP/STM32H7/CAN/CAN_driver.c</PathWithFileName>
       <FilenameWithoutPath>CAN_driver.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
@@ -566,7 +566,7 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>../LibSE/BSP/CAN/CAN_driver.h</PathWithFileName>
+      <PathWithFileName>../LibSE/BSP/STM32H7/CAN/CAN_driver.h</PathWithFileName>
       <FilenameWithoutPath>CAN_driver.h</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
@@ -578,8 +578,8 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>../LibSE/BSP/DWT/bsp_dwt.c</PathWithFileName>
-      <FilenameWithoutPath>bsp_dwt.c</FilenameWithoutPath>
+      <PathWithFileName>../LibSE/BSP/STM32H7/Timer/bsp_timer.c</PathWithFileName>
+      <FilenameWithoutPath>bsp_timer.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
     </File>
@@ -590,8 +590,8 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>../LibSE/BSP/DWT/bsp_dwt.h</PathWithFileName>
-      <FilenameWithoutPath>bsp_dwt.h</FilenameWithoutPath>
+      <PathWithFileName>../LibSE/BSP/STM32H7/Timer/bsp_timer.h</PathWithFileName>
+      <FilenameWithoutPath>bsp_timer.h</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
     </File>
@@ -602,7 +602,7 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>../LibSE/BSP/PWM/bsp_pwm.c</PathWithFileName>
+      <PathWithFileName>../LibSE/BSP/STM32H7/PWM/bsp_pwm.c</PathWithFileName>
       <FilenameWithoutPath>bsp_pwm.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
@@ -614,7 +614,7 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>../LibSE/BSP/PWM/bsp_pwm.h</PathWithFileName>
+      <PathWithFileName>../LibSE/BSP/STM32H7/PWM/bsp_pwm.h</PathWithFileName>
       <FilenameWithoutPath>bsp_pwm.h</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
@@ -626,7 +626,7 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>../LibSE/BSP/SPI/bsp_spi.h</PathWithFileName>
+      <PathWithFileName>../LibSE/BSP/STM32H7/SPI/bsp_spi.h</PathWithFileName>
       <FilenameWithoutPath>bsp_spi.h</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
@@ -638,7 +638,7 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>../LibSE/BSP/UART/uart_driver.c</PathWithFileName>
+      <PathWithFileName>../LibSE/BSP/STM32H7/UART/uart_driver.c</PathWithFileName>
       <FilenameWithoutPath>uart_driver.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
@@ -650,7 +650,7 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>../LibSE/BSP/UART/uart_driver.h</PathWithFileName>
+      <PathWithFileName>../LibSE/BSP/STM32H7/UART/uart_driver.h</PathWithFileName>
       <FilenameWithoutPath>uart_driver.h</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
@@ -662,7 +662,7 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>../LibSE/BSP/UART/vofa_justfloat.c</PathWithFileName>
+      <PathWithFileName>../LibSE/BSP/STM32H7/UART/vofa_justfloat.c</PathWithFileName>
       <FilenameWithoutPath>vofa_justfloat.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
@@ -674,7 +674,7 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>../LibSE/BSP/UART/vofa_justfloat.h</PathWithFileName>
+      <PathWithFileName>../LibSE/BSP/STM32H7/UART/vofa_justfloat.h</PathWithFileName>
       <FilenameWithoutPath>vofa_justfloat.h</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
@@ -686,7 +686,7 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>../LibSE/BSP/UART/vofa_uart.c</PathWithFileName>
+      <PathWithFileName>../LibSE/BSP/STM32H7/UART/vofa_uart.c</PathWithFileName>
       <FilenameWithoutPath>vofa_uart.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
@@ -698,7 +698,7 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>../LibSE/BSP/UART/vofa_uart.h</PathWithFileName>
+      <PathWithFileName>../LibSE/BSP/STM32H7/UART/vofa_uart.h</PathWithFileName>
       <FilenameWithoutPath>vofa_uart.h</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>

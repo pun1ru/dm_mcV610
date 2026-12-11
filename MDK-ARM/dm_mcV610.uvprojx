@@ -341,7 +341,7 @@
               <MiscControls></MiscControls>
               <Define>USE_HAL_DRIVER,STM32H723xx</Define>
               <Undefine></Undefine>
-              <IncludePath>../Core/Inc;../LibSE/BSP/CAN;../LibSE/BSP/SPI;../LibSE/BSP/PWM;../LibSE/BSP/UART;../LibSE/BSP/DWT;../LibSE/Drivers/Buzzer;../LibSE/Drivers/WS2812;../LibSE/Drivers/Bmi088;../LibSE/Drivers/Referee;../LibSE/Drivers/RC/DT7;../LibSE/Drivers/RC/VT13;../LibSE/Drivers/UI;../LibSE/Drivers/Motor;../LibSE/Drivers/Motor/DMMotor;../LibSE/Drivers/Motor/LKMotor;../LibSE/Drivers/Motor/RMMotor;../LibSE/Algorithm/Math;../LibSE/Algorithm/Control/PID;../LibSE/Algorithm/Control/ADRC;../LibSE/Algorithm/Process/kalman_filter;../LibSE/Algorithm/Process/ekf;../LibSE/Algorithm/INS/Madgwick;../LibSE/Algorithm/Kinematics;../LibSE/Algorithm/Dynamics;../LibSE/Module/INS;../LibSE/Module/Gimbal;../LibSE/Module/Arm;../LibSE/Module/Station;../LibSE/Module/Debug;../LibSE/Module/Host;../LibSE/Module/Shooter;../LibSE/Module/Stir;../LibSE/Module/Monitor;../LibSE/minimal_state;../App;../Drivers/STM32H7xx_HAL_Driver/Inc;../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32H7xx/Include;../Drivers/CMSIS/Include;../USB_DEVICE/App;../USB_DEVICE/Target;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F;../Middlewares/ST/STM32_USB_Device_Library/Core/Inc;../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc</IncludePath>
+              <IncludePath>../Core/Inc;../LibSE/BSP;../LibSE/BSP/STM32H7/CAN;../LibSE/BSP/STM32H7/SPI;../LibSE/BSP/STM32H7/PWM;../LibSE/BSP/STM32H7/UART;../LibSE/BSP/STM32H7/Timer;../LibSE/Drivers/Buzzer;../LibSE/Drivers/WS2812;../LibSE/Drivers/Bmi088;../LibSE/Drivers/Referee;../LibSE/Drivers/RC/DT7;../LibSE/Drivers/RC/VT13;../LibSE/Drivers/UI;../LibSE/Drivers/Motor;../LibSE/Drivers/Motor/DMMotor;../LibSE/Drivers/Motor/LKMotor;../LibSE/Drivers/Motor/RMMotor;../LibSE/Algorithm/Math;../LibSE/Algorithm/Control/PID;../LibSE/Algorithm/Control/ADRC;../LibSE/Algorithm/Process/kalman_filter;../LibSE/Algorithm/Process/ekf;../LibSE/Algorithm/INS/Madgwick;../LibSE/Algorithm/Kinematics;../LibSE/Algorithm/Dynamics;../LibSE/Module/INS;../LibSE/Module/Gimbal;../LibSE/Module/Arm;../LibSE/Module/Station;../LibSE/Module/Debug;../LibSE/Module/Host;../LibSE/Module/Shooter;../LibSE/Module/Stir;../LibSE/Module/Monitor;../LibSE/minimal_state;../App;../Drivers/STM32H7xx_HAL_Driver/Inc;../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32H7xx/Include;../Drivers/CMSIS/Include;../USB_DEVICE/App;../USB_DEVICE/Target;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F;../Middlewares/ST/STM32_USB_Device_Library/Core/Inc;../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -518,67 +518,67 @@
             <File>
               <FileName>CAN_driver.c</FileName>
               <FileType>1</FileType>
-              <FilePath>../LibSE/BSP/CAN/CAN_driver.c</FilePath>
+              <FilePath>../LibSE/BSP/STM32H7/CAN/CAN_driver.c</FilePath>
             </File>
             <File>
               <FileName>CAN_driver.h</FileName>
               <FileType>5</FileType>
-              <FilePath>../LibSE/BSP/CAN/CAN_driver.h</FilePath>
+              <FilePath>../LibSE/BSP/STM32H7/CAN/CAN_driver.h</FilePath>
             </File>
             <File>
-              <FileName>bsp_dwt.c</FileName>
+              <FileName>bsp_timer.c</FileName>
               <FileType>1</FileType>
-              <FilePath>../LibSE/BSP/DWT/bsp_dwt.c</FilePath>
+              <FilePath>../LibSE/BSP/STM32H7/Timer/bsp_timer.c</FilePath>
             </File>
             <File>
-              <FileName>bsp_dwt.h</FileName>
+              <FileName>bsp_timer.h</FileName>
               <FileType>5</FileType>
-              <FilePath>../LibSE/BSP/DWT/bsp_dwt.h</FilePath>
+              <FilePath>../LibSE/BSP/STM32H7/Timer/bsp_timer.h</FilePath>
             </File>
             <File>
               <FileName>bsp_pwm.c</FileName>
               <FileType>1</FileType>
-              <FilePath>../LibSE/BSP/PWM/bsp_pwm.c</FilePath>
+              <FilePath>../LibSE/BSP/STM32H7/PWM/bsp_pwm.c</FilePath>
             </File>
             <File>
               <FileName>bsp_pwm.h</FileName>
               <FileType>5</FileType>
-              <FilePath>../LibSE/BSP/PWM/bsp_pwm.h</FilePath>
+              <FilePath>../LibSE/BSP/STM32H7/PWM/bsp_pwm.h</FilePath>
             </File>
             <File>
               <FileName>bsp_spi.h</FileName>
               <FileType>5</FileType>
-              <FilePath>../LibSE/BSP/SPI/bsp_spi.h</FilePath>
+              <FilePath>../LibSE/BSP/STM32H7/SPI/bsp_spi.h</FilePath>
             </File>
             <File>
               <FileName>uart_driver.c</FileName>
               <FileType>1</FileType>
-              <FilePath>../LibSE/BSP/UART/uart_driver.c</FilePath>
+              <FilePath>../LibSE/BSP/STM32H7/UART/uart_driver.c</FilePath>
             </File>
             <File>
               <FileName>uart_driver.h</FileName>
               <FileType>5</FileType>
-              <FilePath>../LibSE/BSP/UART/uart_driver.h</FilePath>
+              <FilePath>../LibSE/BSP/STM32H7/UART/uart_driver.h</FilePath>
             </File>
             <File>
               <FileName>vofa_justfloat.c</FileName>
               <FileType>1</FileType>
-              <FilePath>../LibSE/BSP/UART/vofa_justfloat.c</FilePath>
+              <FilePath>../LibSE/BSP/STM32H7/UART/vofa_justfloat.c</FilePath>
             </File>
             <File>
               <FileName>vofa_justfloat.h</FileName>
               <FileType>5</FileType>
-              <FilePath>../LibSE/BSP/UART/vofa_justfloat.h</FilePath>
+              <FilePath>../LibSE/BSP/STM32H7/UART/vofa_justfloat.h</FilePath>
             </File>
             <File>
               <FileName>vofa_uart.c</FileName>
               <FileType>1</FileType>
-              <FilePath>../LibSE/BSP/UART/vofa_uart.c</FilePath>
+              <FilePath>../LibSE/BSP/STM32H7/UART/vofa_uart.c</FilePath>
             </File>
             <File>
               <FileName>vofa_uart.h</FileName>
               <FileType>5</FileType>
-              <FilePath>../LibSE/BSP/UART/vofa_uart.h</FilePath>
+              <FilePath>../LibSE/BSP/STM32H7/UART/vofa_uart.h</FilePath>
             </File>
           </Files>
         </Group>
