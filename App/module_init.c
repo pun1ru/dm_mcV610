@@ -93,7 +93,8 @@ static void Module_MonitorInit(void)
 
 //关节 PID 参数，每行：kp, ki, kd, d_alpha, sum_error_max, output_max, total_output_max，单位 deg -> N*m
 //初始全 0：输出恒为 0，使能后也不出力矩，整定后再填
-#define ARM_GAIN_J0                   {0.2f, 0.0f, 4.0f, 0.0f, 0.0f, 4.0f, 4.0f}
+// J0 MG8016-i6: both PID gains and torque limits x6 for output-shaft Nm; error limits unchanged.
+#define ARM_GAIN_J0                   {1.2f, 0.0f, 24.0f, 0.0f, 0.0f, 24.0f, 24.0f}
 #define ARM_GAIN_J1                   {1.1f, 0.0f, 16.0f, 0.0f, 0.0f, 20.0f, 20.0f}
 #define ARM_GAIN_J2                   {0.9f, 0.0f, 14.0f, 0.0f, 0.0f, 10.0f, 10.0f}
 #define ARM_GAIN_J3                   {0.15f, 0.0f, 1.5f, 0.0f, 0.0f, 4.0f, 4.0f}
@@ -102,7 +103,7 @@ static void Module_MonitorInit(void)
 
 //ARM_SPD_TEST（摩擦辨识匀速测试）速度环，每行：kp, ki, kd, d_alpha, sum_error_max, output_max, total_output_max（后者不使用）
 //单位 deg/s -> N*m，积分按周期累加误差，ki * sum_error_max 即积分项上限。
-#define ARM_SPD_GAIN_J0               {0.01f, 0.0001f, 0.0f, 0.0f, 3750.0f, 4.0f, 4.0f}
+#define ARM_SPD_GAIN_J0               {0.06f, 0.0006f, 0.0f, 0.0f, 3750.0f, 24.0f, 24.0f}
 #define ARM_SPD_GAIN_J1               {0.08f, 0.0008f, 0.0f, 0.0f, 3000.0f, 20.0f, 20.0f}
 #define ARM_SPD_GAIN_J2               {0.03f, 0.0003f, 0.0f, 0.0f, 3000.0f, 10.0f, 10.0f}
 #define ARM_SPD_GAIN_J3               {0.02f, 0.0002f, 0.0f, 0.0f, 3750.0f, 4.0f, 4.0f}
