@@ -906,6 +906,11 @@
               <FilePath>../LibSE/Module/Debug/debug.h</FilePath>
             </File>
             <File>
+              <FileName>host_station.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/Module/Host/host_station.c</FilePath>
+            </File>
+            <File>
               <FileName>host.c</FileName>
               <FileType>1</FileType>
               <FilePath>../LibSE/Module/Host/host.c</FilePath>
