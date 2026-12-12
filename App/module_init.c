@@ -32,7 +32,7 @@
         {0.0f, 0.0f, 0.0f, 1.0f},       \
     }
 
-/* Station 位置环增益与输出轴力矩限幅；每行依次为
+/* Station 位置环增益与输出轴力矩限幅；每行依次为       
  * kp, ki, kd, d_alpha, sum_error_max, output_max, total_output_max。 */
 #define STATION_PD_GAIN_J0              {2.10f, 0.0f, 18.0f, 0.0f, 0.0f, 11.0f, 11.0f}
 #define STATION_PD_GAIN_J1              {1.50f, 0.0f, 13.0f, 0.0f, 0.0f, 10.0f, 10.0f}
