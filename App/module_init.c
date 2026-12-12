@@ -190,7 +190,7 @@ static void Module_HostInit(void)
         .param = {.state_divider = HOST_STATE_DIVIDER},
     };
 
-    Host_Init(&hostInstance, &config, &systemStation);
+    Host_InitStation(&hostInstance, &config, &systemStation);
     configASSERT(Host_BindUart(&hostInstance) == pdPASS);
 }
 
