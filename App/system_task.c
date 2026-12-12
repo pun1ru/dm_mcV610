@@ -81,6 +81,7 @@ void UartTransmitTask(void *argument)
 
 void StationTask(void *argument)
 {
+    HostStationControl_t control = {0};
     TickType_t last_wake;
     StationRc_t stationRc;
 
@@ -100,8 +101,12 @@ void StationTask(void *argument)
             rc_online && RC_Remote_Read(&rc_receiver, &raw, &command) != 0U;
 
         Monitor_CycleBegin(station_heartbeat);
-        (void)Station_RcSync(&systemStation, &stationRc, rc_valid,
-                             rc_valid ? &command : NULL);
+        Host_StationSync(&control, &systemStation, &hostInstance, NULL, rc_online);
+        if (rc_online)
+        {
+            (void)Station_RcSync(&systemStation, &stationRc, rc_valid,
+                                 rc_valid ? &command : NULL);
+        }
         Station_Run(&systemStation);
         Monitor_CycleEnd(station_heartbeat);
         Monitor_Heartbeat(station_heartbeat);

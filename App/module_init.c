@@ -199,8 +199,6 @@ static void Module_StationInit(void)
 }
 
 /*--------------------------------------上位机--------------------------------------*/
-/* 协议同 smallOrange：收发共用 UART10，发送任务周期调 Host_Transmit，接收中断只校验并入队。
- * 目前只上报 3 关节状态并响应参数读取，不接受串口下发目标或力矩。 */
 static void Module_HostInit(void)
 {
     const HostConfig_t config =
@@ -210,7 +208,9 @@ static void Module_HostInit(void)
     };
 
     Host_InitStation(&hostInstance, &config, &systemStation);
-    configASSERT(Host_BindUart(&hostInstance) == pdPASS);
+    const BaseType_t bound = Host_BindUart(&hostInstance);
+    configASSERT(bound == pdPASS);
+    (void)bound;
 }
 
 void Module_Init(void)
