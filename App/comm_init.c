@@ -40,7 +40,7 @@ static void Comm_CanRegister(void)
     CANQueueSetsInit();
 }
 
-static void UARTRegister(UartInstance_t *uart, UART_HandleTypeDef *huart)
+static void UARTRegister(UartInstance_t *uart, BSP_UART_Handle_t *huart)
 {
     memset(uart, 0, sizeof(*uart));
     uart->huart = huart;
@@ -74,7 +74,7 @@ void Comm_Register(void)
 
 void Comm_Start(void)
 {
-    can_bsp_init();
+    BSP_CAN_Start();
     for (uint8_t i = 0U; i < SYSTEM_UART_INSTANCE_COUNT; ++i) {
         UART_StartReceiveEx(&uart_instances[i]);
     }
@@ -102,7 +102,7 @@ void Comm_ProcessCanTransmit(void)
 
     while (ready != NULL) {
         if (xQueueReceive(ready, &frame, 0U) == pdPASS) {
-            (void)fdcanx_send_data(frame.can, frame.id, frame.data, frame.length);
+            (void)BSP_CAN_SendStandard(frame.can, frame.id, frame.data, frame.length);
         }
         ready = xQueueSelectFromSet(transmit_can_queues, 0U);//读空就退出
     }
