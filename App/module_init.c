@@ -442,7 +442,7 @@ static void Module_HostInit(void)
         .param = {.state_divider = HOST_STATE_DIVIDER},
     };
 
-    Host_Init(&hostInstance, &config, &armInstance);
+    Host_InitArm(&hostInstance, &config, &armInstance);
     (void)Host_BindUart(&hostInstance);
 }
 
