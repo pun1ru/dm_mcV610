@@ -32,17 +32,36 @@
         {0.0f, 0.0f, 0.0f, 1.0f},       \
     }
 
-/* PD 增益在整机辨识和调参前保持 0；总输出按 MG8016E-i6 额定 12 N*m 限幅。 */
-#define STATION_PD_GAIN_J0              {0.1f, 0.0f, 0.0f, 0.0f, 0.0f, 5.0f, 5.0f}
-#define STATION_PD_GAIN_J1              {0.05f, 0.0f, 0.0f, 0.0f, 0.0f, 2.0f, 2.0f}
-#define STATION_PD_GAIN_J2              {0.05f, 0.0f, 0.0f, 0.0f, 0.0f, 2.0f, 2.0f}
+/* Station 位置环增益与输出轴力矩限幅；每行依次为
+ * kp, ki, kd, d_alpha, sum_error_max, output_max, total_output_max。 */
+#define STATION_PD_GAIN_J0              {2.10f, 0.0f, 18.0f, 0.0f, 0.0f, 11.0f, 11.0f}
+#define STATION_PD_GAIN_J1              {1.50f, 0.0f, 13.0f, 0.0f, 0.0f, 10.0f, 10.0f}
+#define STATION_PD_GAIN_J2              {0.80f, 0.0f, 8.0f, 0.0f, 0.0f, 5.0f, 5.0f}
 
-/* 3 自由度重力回归参数待辨识，先提供长度正确的零参数表。 */
+/* 重力补偿开关与 Arm 分支保持同一口径。 */
+#define STATION_GRAVITY_ENABLE          1U      /* 0：不计算，也不输出重力前馈 */
+#define STATION_GRAVITY_USE_BETA        0U      /* 当前三轴 beta 不完备，正式控制使用 pi */
+#define STATION_GRAVITY_SIGN            1       /* +1：同 dU/dq；若补偿方向反了则改为 -1 */
+#define STATION_GRAVITY_G               9.81f
+/* 各轴单独开关：1 = 该轴叠加重力前馈 */
+#define STATION_GRAVITY_EN_J0           1U
+#define STATION_GRAVITY_EN_J1           1U
+#define STATION_GRAVITY_EN_J2           0U
+#define STATION_GRAVITY_JOINT_MASK      ((STATION_GRAVITY_EN_J0 << 0) | \
+                                         (STATION_GRAVITY_EN_J1 << 1) | \
+                                         (STATION_GRAVITY_EN_J2 << 2))
+/* 末端额外负载；机构自重已包含在拟合参数中。 */
+#define STATION_GRAVITY_PAYLOAD_KG      0.0f
+#define STATION_GRAVITY_PAYLOAD_COM_M   {0.0f, 0.0f, 0.0f}
+
+/* 由 Host/logs/gravity/gravity_20261212_*.csv 的 67 个静止位姿拟合。
+ * 使用 torque_cmd_nm、sign=+1、rcond=1e-3、无 bias；秩 6/12，总 RMSE 0.268 N*m。
+ * 当前三轴 DH 的重力回归秩为 6，4 维 beta 不足以等价表达，因此正式控制使用 pi。 */
 static const float stationGravityPi[ARM_GRAVITY_PI_DIM_OF(STATION_JOINT_COUNT)] =
 {
-    0.0f, 0.0f, 0.0f, 0.0f,
-    0.0f, 0.0f, 0.0f, 0.0f,
-    0.0f, 0.0f, 0.0f, 0.0f,
+    0.031583534f, -0.213638107f, 0.0f, 0.0f,
+    0.601713057f, -0.163254633f, 0.213638107f, 0.017411506f,
+    0.023430713f, -0.000855928f, -0.163254633f, 0.028349566f,
 };
 static const float stationGravityBeta[ARM_GRAVITY_BETA_DIM_OF(STATION_JOINT_COUNT)] =
 {
@@ -161,15 +180,15 @@ static void Module_StationInit(void)
             },
             .gravity =
             {
-                .enable = 0U,
-                .use_beta = 1U,
-                .sign = 1,
-                .joint_mask = STATION_ALL_JOINTS_MASK,
-                .g = ARM_GRAVITY_DEFAULT_G,
+                .enable = STATION_GRAVITY_ENABLE,
+                .use_beta = STATION_GRAVITY_USE_BETA,
+                .sign = STATION_GRAVITY_SIGN,
+                .joint_mask = STATION_GRAVITY_JOINT_MASK,
+                .g = STATION_GRAVITY_G,
                 .pi = stationGravityPi,
                 .beta = stationGravityBeta,
-                .payload_mass_kg = 0.0f,
-                .payload_com_m = {0.0f, 0.0f, 0.0f},
+                .payload_mass_kg = STATION_GRAVITY_PAYLOAD_KG,
+                .payload_com_m = STATION_GRAVITY_PAYLOAD_COM_M,
             },
         },
     };
