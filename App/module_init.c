@@ -93,13 +93,13 @@ static void Module_MonitorInit(void)
 #define ARM_DIRECTION_J5              1
 #define ARM_DIRECTION_J6              (-1)      // 对调后沿用原 J6 关节的方向，实机未复核
 //关节工作区间
-#define ARM_LIMIT_J0                  {(-90.0f), 90.0f}
-#define ARM_LIMIT_J1                  {(-20.0f), 175.0f}
-#define ARM_LIMIT_J2                  {(-175.0f), 175.0f}
-#define ARM_LIMIT_J3                  {(-110.0f), 110.0f}
-#define ARM_LIMIT_J4                  {(-175.0f), 175.0f}
-#define ARM_LIMIT_J5                  {(-120.0f), 70.0f}
-#define ARM_LIMIT_J6                  {(-175.0f), 175.0f}
+#define ARM_LIMIT_J0                  {(-90.0f), 90.0f, 60.0f}
+#define ARM_LIMIT_J1                  {(-20.0f), 175.0f, 60.0f}
+#define ARM_LIMIT_J2                  {(-175.0f), 175.0f, 60.0f}
+#define ARM_LIMIT_J3                  {(-110.0f), 110.0f, 60.0f}
+#define ARM_LIMIT_J4                  {(-175.0f), 175.0f, 90.0f}
+#define ARM_LIMIT_J5                  {(-120.0f), 70.0f, 90.0f}
+#define ARM_LIMIT_J6                  {(-175.0f), 175.0f, 90.0f}
 //关节速度限制 待加
 
 //关节 PID 参数，单位 deg -> N*m，阻抗用PD
@@ -170,8 +170,7 @@ static const float armGravityBeta[ARM_GRAVITY_BETA_DIM_OF(ARM_JOINT_NUM)] =
 //ARM_TRAJ：总耗时 T（秒，所有关节共用，峰值速度 = 1.5 * 该关节位移 / T）和更新周期（必须与 Arm 任务周期一致，当前 2 ms）
 #define ARM_TRAJ_DURATION_S           2.0f
 #define ARM_TRAJ_CYCLE_S              0.002f
-//ARM_TRAJ 各关节最大角速度 deg/s，J0..J6 顺序；实际 T = max(ARM_TRAJ_DURATION_S, 各关节 1.5*位移/该值)。
-#define ARM_TRAJ_MAX_VEL_DPS          {60.0f, 60.0f, 60.0f, 60.0f, 90.0f, 90.0f, 90.0f}
+//ARM_TRAJ 最大角速度由 ARM_LIMIT_J0..J6 的 max_vel_dps 配置。
 //ARM_TRAJ / ARM_TRAJ_CART 的测试终点，J0..J6 顺序，单位 deg，按单圈绝对角解释；笛卡尔终点位姿由它按 DH 表正解得到
 #define ARM_TRAJ_END_ABS_DEG          {7.251f, 27.411f, 4.395f, -102.015f, 3.241f, 49.790f, 55.558f}
 
@@ -296,7 +295,6 @@ static void Module_ArmInit(void)
             {
                 .duration_s = ARM_TRAJ_DURATION_S,
                 .cycle_s = ARM_TRAJ_CYCLE_S,
-                .max_vel_dps = ARM_TRAJ_MAX_VEL_DPS,
                 .end_abs_deg = ARM_TRAJ_END_ABS_DEG,
             },
         },
@@ -318,7 +316,7 @@ static void Module_HostInit(void)
         .param = {.state_divider = HOST_STATE_DIVIDER},
     };
 
-    Host_Init(&hostInstance, &config, &armInstance);
+    Host_InitArm(&hostInstance, &config, &armInstance);
     (void)Host_BindUart(&hostInstance);
 }
 

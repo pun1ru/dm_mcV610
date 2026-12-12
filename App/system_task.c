@@ -3,7 +3,7 @@
 #include "FreeRTOS.h"
 #include "WS2812.h"
 #include "bsp_buzzer.h"
-#include "bsp_dwt.h"
+#include "bsp_timer.h"
 #include "comm_init.h"
 #include "system_define.h"
 #include "system_instance.h"
@@ -127,7 +127,7 @@ static void Arm_RcStateSync(Arm_t *arm)
 
     if (command.switch_left == DT7_RC_SW_MID && command.switch_right == DT7_RC_SW_DOWN)
     {
-        (void)Arm_SetState(arm, ARM_TEST);
+        (void)Arm_SetState(arm, ARM_POS_TEST);
     }
     else if (command.switch_left == DT7_RC_SW_MID && command.switch_right == DT7_RC_SW_MID)
     {
