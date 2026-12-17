@@ -1,12 +1,7 @@
-#include "task_init.h"
+#include "system_init.h"
 
 #include "FreeRTOS.h"
-#include "base_init.h"
 #include "bsp_buzzer.h"
-#include "comm_init.h"
-#include "ipc_init.h"
-#include "module_init.h"
-#include "motor_init.h"
 #include "system_define.h"
 #include "system_instance.h"
 #include "system_task.h"
@@ -39,6 +34,7 @@ void Board_Init(void)
     Comm_Register();
     Motor_Init();
     Module_Init();
+    Robot_Init(&robotInstance);
     Board_TaskCreate();
     Comm_Start();
 }

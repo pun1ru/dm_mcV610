@@ -1,6 +1,6 @@
-#include "module_init.h"
+#include "system_init.h"
 
-#include "monitor_actions.h"
+#include "system_monitor.h"
 #include "steer.h"
 #include "system_define.h"
 #include "system_instance.h"
@@ -15,7 +15,7 @@ static const MonitorTaskConfig_t monitorTasks[] =
         .task_handle = &CanTransmitTaskHandle,
         .period_ms = TASK_CAN_TRANSMIT_PERIOD_MS,
         .timeout_ms = MONITOR_CAN_TX_TIMEOUT_MS,
-        .on_event = MonitorAction_OnTaskEvent,
+        .on_event = SystemMonitor_OnTaskEvent,
         .context = NULL,
         .heartbeat = &can_tx_heartbeat,
     },
@@ -24,7 +24,7 @@ static const MonitorTaskConfig_t monitorTasks[] =
         .task_handle = &UartTransmitTaskHandle,
         .period_ms = TASK_UART_TRANSMIT_PERIOD_MS,
         .timeout_ms = MONITOR_UART_TX_TIMEOUT_MS,
-        .on_event = MonitorAction_OnTaskEvent,
+        .on_event = SystemMonitor_OnTaskEvent,
         .context = NULL,
         .heartbeat = &uart_tx_heartbeat,
     },
@@ -33,7 +33,7 @@ static const MonitorTaskConfig_t monitorTasks[] =
         .task_handle = &SteerTaskHandle,
         .period_ms = TASK_STEER_PERIOD_MS,
         .timeout_ms = MONITOR_STEER_TIMEOUT_MS,
-        .on_event = MonitorAction_OnTaskEvent,
+        .on_event = SystemMonitor_OnTaskEvent,
         .context = NULL,
         .heartbeat = &steer_heartbeat,
     },

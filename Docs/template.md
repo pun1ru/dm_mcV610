@@ -42,7 +42,7 @@
 Monitor_Heartbeat(can_tx_heartbeat);
 ```
 
-Monitor 每 2 ms 收集心跳，每 100 ms 判断一次在线状态。任务超过注册的 `timeout_ms` 没有心跳时触发 `MONITOR_EVENT_LOST`，恢复后触发 `MONITOR_EVENT_RECOVERED`。默认报警策略位于 `App/monitor_actions.c`。
+Monitor 每 2 ms 收集心跳，每 100 ms 判断一次在线状态。任务超过注册的 `timeout_ms` 没有心跳时触发 `MONITOR_EVENT_LOST`，恢复后触发 `MONITOR_EVENT_RECOVERED`。默认报警策略位于 `App/System/system_monitor.c`。
 
 ## 硬件映射
 

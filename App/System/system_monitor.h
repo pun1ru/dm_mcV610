@@ -1,13 +1,13 @@
-#ifndef MONITOR_ACTIONS_H
-#define MONITOR_ACTIONS_H
+#ifndef SYSTEM_MONITOR_H
+#define SYSTEM_MONITOR_H
 
 #include "monitor.h"
 
-void MonitorAction_OnTaskEvent(
+void SystemMonitor_OnTaskEvent(
     MonitorEvent_t event,
     const MonitorTaskConfig_t *config,
     const MonitorTaskStatus_t *status,
     void *context);
-void MonitorAction_Poll(void);
+void SystemMonitor_Poll(void);
 
 #endif
