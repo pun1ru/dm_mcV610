@@ -2,8 +2,8 @@
 
 #include "FreeRTOS.h"
 #include "WS2812.h"
-#include "comm_init.h"
-#include "monitor_actions.h"
+#include "system_comm.h"
+#include "system_monitor.h"
 #include "system_define.h"
 #include "system_instance.h"
 #include "task.h"
@@ -40,7 +40,7 @@ void MonitorTask(void *argument)
             evaluate_divider = 0U;
             WS2812_Breathe_Update();
             (void)Monitor_Evaluate(&systemMonitor);
-            MonitorAction_Poll();
+            SystemMonitor_Poll();
         }
 
         vTaskDelayUntil(&last_wake, loop_period);
@@ -48,6 +48,23 @@ void MonitorTask(void *argument)
         {
             last_wake = xTaskGetTickCount();
         }
+    }
+}
+
+void RobotTask(void *argument)
+{
+    TickType_t last_wake;
+
+    (void)argument;
+    last_wake = xTaskGetTickCount();
+
+    for (;;)
+    {
+        Monitor_CycleBegin(robot_heartbeat);
+        Robot_Run(&robotInstance);
+        Monitor_CycleEnd(robot_heartbeat);
+        Monitor_Heartbeat(robot_heartbeat);
+        vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(TASK_ROBOT_PERIOD_MS));
     }
 }
 

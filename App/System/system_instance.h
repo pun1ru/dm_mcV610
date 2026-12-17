@@ -5,7 +5,8 @@
 #include "monitor.h"
 #include "queue.h"
 #include "referee.h"
-#include "remote_control.h"
+#include "../../LibSE/Drivers/RC/remote_input.h"
+#include "robot.h"
 #include "task.h"
 #include "uart_driver.h"
 
@@ -33,13 +34,16 @@ extern CanInstance_t can_instances[SYSTEM_CAN_INSTANCE_COUNT];
 extern QueueSetHandle_t transmit_can_queues;
 extern UartInstance_t uart_instances[SYSTEM_UART_INSTANCE_COUNT];
 extern Referee_t referee_receiver;
-extern RC_Remote_t rc_receiver;
+extern RemoteReceiver_t remoteReceiver;
 
 extern Monitor_t systemMonitor;
+extern Robot_t robotInstance;
 extern MonitorHeartbeat_t can_tx_heartbeat;
 extern MonitorHeartbeat_t uart_tx_heartbeat;
+extern MonitorHeartbeat_t robot_heartbeat;
 extern TaskHandle_t MonitorTaskHandle;
 extern TaskHandle_t CanTransmitTaskHandle;
 extern TaskHandle_t UartTransmitTaskHandle;
+extern TaskHandle_t RobotTaskHandle;
 
 #endif

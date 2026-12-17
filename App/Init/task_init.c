@@ -1,12 +1,7 @@
-#include "task_init.h"
+#include "system_init.h"
 
 #include "FreeRTOS.h"
-#include "base_init.h"
 #include "bsp_buzzer.h"
-#include "comm_init.h"
-#include "ipc_init.h"
-#include "module_init.h"
-#include "motor_init.h"
 #include "system_define.h"
 #include "system_instance.h"
 #include "system_task.h"
@@ -27,6 +22,8 @@ static void Board_TaskCreate(void)
                 TASK_CAN_TRANSMIT_PRIORITY, &CanTransmitTaskHandle);
     xTaskCreate(UartTransmitTask, "UartTransmitTask", TASK_UART_TRANSMIT_STACK_SIZE, NULL,
                 TASK_UART_TRANSMIT_PRIORITY, &UartTransmitTaskHandle);
+    xTaskCreate(RobotTask, "RobotTask", TASK_ROBOT_STACK_SIZE, NULL,
+                TASK_ROBOT_PRIORITY, &RobotTaskHandle);
 }
 
 /*--------------------------------------入口--------------------------------------*/
@@ -37,6 +34,7 @@ void Board_Init(void)
     Comm_Register();
     Motor_Init();
     Module_Init();
+    Robot_Init(&robotInstance);
     Board_TaskCreate();
     Comm_Start();
 }

@@ -1,4 +1,4 @@
-#include "monitor_actions.h"
+#include "system_monitor.h"
 
 #include "FreeRTOS.h"
 #include "bsp_buzzer.h"
@@ -11,7 +11,7 @@
 static TickType_t alert_deadline;
 static uint8_t alert_active;
 
-void MonitorAction_OnTaskEvent(
+void SystemMonitor_OnTaskEvent(
     MonitorEvent_t event,
     const MonitorTaskConfig_t *config,
     const MonitorTaskStatus_t *status,
@@ -29,7 +29,7 @@ void MonitorAction_OnTaskEvent(
     }
 }
 
-void MonitorAction_Poll(void)
+void SystemMonitor_Poll(void)
 {
     TickType_t now;
 

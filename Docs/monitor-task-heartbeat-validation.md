@@ -7,7 +7,7 @@
 - `Monitor_Init` 统一注册任务名称、`TaskHandle_t` 地址、周期、超时和事件处理函数。
 - 业务任务只持有自己的 `MonitorHeartbeat_t` 令牌并上报心跳。
 - Monitor 内部统一处理超时判断和 Lost/Recovered 事件。
-- 蜂鸣器策略从 Monitor 核心移到 App 层 `monitor_actions.c`。
+- 蜂鸣器策略从 Monitor 核心移到 App 层 `system_monitor.c`。
 
 ## 构建
 
@@ -44,7 +44,7 @@ pyocd flash --probe ATK --target stm32h723xx --frequency 50k `
 
 - CAN TX：周期 1 ms，超时 20 ms，任务句柄有效。
 - UART TX：周期 2 ms，超时 20 ms，任务句柄有效。
-- 两个任务均注册 `MonitorAction_OnTaskEvent`。
+- CAN TX、UART TX 两个任务均注册 `SystemMonitor_OnTaskEvent`。
 - 两个 heartbeat token 都指向 `systemMonitor`。
 
 ## 正常运行
