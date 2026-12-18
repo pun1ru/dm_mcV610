@@ -1,6 +1,6 @@
 #include "robot_adapter.h"
 #include "system_instance.h"
-
+//反馈层用来自动切换状态 
 void RobotAdapter_ReadFeedback(RobotFeedback_t *feedback)
 {
     uint8_t mask = 0U;

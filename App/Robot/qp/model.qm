@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<model version="7.0.3" links="0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.state-machine.com/qm/qm7.xsd">
+ <framework name="qpc"/>
+ <package name="Robot" stereotype="0x00">
+  <class name="RobotControl" superclass="qpc::QHsm">
+   <statechart properties="0x00">
+    <initial target="../1">
+     <initial_glyph conn="23,4,4,0,3">
+      <action box="0,-2,10,2"/>
+     </initial_glyph>
+    </initial>
+    <state name="Protect">
+     <state_glyph node="19,7,13,7"/>
+    </state>
+    <state name="Movement">
+     <state name="Stair2">
+      <state_glyph node="37,53,16,11"/>
+     </state>
+     <state name="Stair3">
+      <state_glyph node="55,53,16,11"/>
+     </state>
+     <state_glyph node="19,17,75,47"/>
+    </state>
+    <state name="Arm">
+     <state name="state1">
+      <state_glyph node="109,43,13,7"/>
+     </state>
+     <state_glyph node="96,17,88,47"/>
+    </state>
+    <state name="Stair1">
+     <state_glyph node="19,53,16,11"/>
+    </state>
+    <state name="state2">
+     <state_glyph node="53,84,13,7"/>
+    </state>
+    <state name="Auto">
+     <state_glyph node="96,40,9,7"/>
+    </state>
+    <state_diagram size="206,145"/>
+   </statechart>
+  </class>
+ </package>
+</model>
