@@ -6,7 +6,93 @@
 
 #include <stddef.h>
 
-/* 通用模板只实例化基础监控模块，具体业务模块在应用工程中继续添加。 */
+/* Krab 外设挂载，电机注册与模块反馈绑定共用同一总线配置。 */
+#define KRAB_WHEEL_CAN_INDEX          SYSTEM_CAN1_INDEX
+#define KRAB_JOINT_CAN_INDEX          SYSTEM_CAN3_INDEX
+#define KRAB_SUPER_CAP_CAN_INDEX      SYSTEM_CAN3_INDEX
+#define KRAB_SUPER_CAP_RX_ID          0x211U  // 电容板 -> 主控：状态反馈
+#define KRAB_SUPER_CAP_TX_ID          0x200U  // 主控 -> 电容板：功率限制，板端 ROBOT_TYPE=1；2 时改为 0x2FF
+#define KRAB_WHEEL_OUTPUT_ENABLE      0U      // 0：保留解算，组帧发送零电流；1：允许行走电机输出
+
+const KrabPeriph_t krabPeriph = {
+    .can = &can_instances[KRAB_WHEEL_CAN_INDEX],
+    .joint_can = &can_instances[KRAB_JOINT_CAN_INDEX],
+    .super_cap_can = &can_instances[KRAB_SUPER_CAP_CAN_INDEX],
+    .super_cap_rx_id = KRAB_SUPER_CAP_RX_ID,
+    .super_cap_tx_id = KRAB_SUPER_CAP_TX_ID,
+};
+
+/*--------------------------------------Krab 参数--------------------------------------*/
+// 轮心到车体中心的前后、左右距离及有效轮半径（m）
+#define KRAB_HALF_LENGTH_M             0.200f
+#define KRAB_HALF_WIDTH_M              0.200f
+#define KRAB_WHEEL_RADIUS_M            0.076f
+
+// 各轮速度环：{kp, kd, d_alpha}，误差单位为电机轴 RPM。
+#define KRAB_FL_SPEED_PD               {8.0f, 2.0f, 0.0f}
+#define KRAB_FR_SPEED_PD               {8.0f, 2.0f, 0.0f}
+#define KRAB_BR_SPEED_PD               {7.0f, 1.5f, 0.0f}
+#define KRAB_BL_SPEED_PD               {7.0f, 1.5f, 0.0f}
+#define KRAB_FEEDFORWARD_RAW_PER_MPS   1500.0f
+#define KRAB_CURRENT_LIMIT_RAW         16000.0f  // C620 协议值，不是 A
+
+// 电容电压、功率上限及误差阈值为起调值，使用前按实物修改。
+#define KRAB_BASE_POWER_W              50.0f     // 电容掉线时的基础预算 裁判系统功率
+#define KRAB_CAP_TARGET_V              18.0f
+#define KRAB_CAP_KP_W_PER_V            10.0f
+#define KRAB_POWER_MIN_W               15.0f
+#define KRAB_POWER_MAX_W               100.0f
+#define KRAB_CAP_MAX_VALID_V           24.0f
+#define KRAB_CAP_TIMEOUT_MS            100U
+
+// 大 P 分配：四轮绝对转速误差之和，低于下限按需求功率分配，高于上限按误差分配。
+#define KRAB_ERROR_LOW_RPM             200.0f
+#define KRAB_ERROR_HIGH_RPM            2000.0f
+#define KRAB_POWER_MODEL               CHASSIS_POWER_M3508_INIT
+
+static void Module_KrabInit(void)
+{
+    KrabConfig_t config = {
+        .periph = krabPeriph,
+        .param = {
+            .wheel_output_enabled = (KRAB_WHEEL_OUTPUT_ENABLE == 1U),
+            .geometry = {
+                .half_length_m = KRAB_HALF_LENGTH_M,
+                .half_width_m = KRAB_HALF_WIDTH_M,
+            },
+            .wheel_radius_m = KRAB_WHEEL_RADIUS_M,
+            .power_limit_w = KRAB_BASE_POWER_W,
+            .energy = {
+                .target_v = KRAB_CAP_TARGET_V,
+                .kp_w_per_v = KRAB_CAP_KP_W_PER_V,
+                .min_w = KRAB_POWER_MIN_W,
+                .max_w = KRAB_POWER_MAX_W,
+                .max_valid_v = KRAB_CAP_MAX_VALID_V,
+                .timeout_ms = KRAB_CAP_TIMEOUT_MS,
+            },
+            .allocation = {
+                .error_low_rpm = KRAB_ERROR_LOW_RPM,
+                .error_high_rpm = KRAB_ERROR_HIGH_RPM,
+            },
+            .power_model = KRAB_POWER_MODEL,
+            .feedforward_raw_per_mps = KRAB_FEEDFORWARD_RAW_PER_MPS,
+            .current_limit_raw = KRAB_CURRENT_LIMIT_RAW,
+            .speed = {
+                [KRAB_FL] = KRAB_FL_SPEED_PD,
+                [KRAB_FR] = KRAB_FR_SPEED_PD,
+                [KRAB_BR] = KRAB_BR_SPEED_PD,
+                [KRAB_BL] = KRAB_BL_SPEED_PD,
+            },
+        },
+    };
+    for (unsigned i = 0; i < KRAB_WHEEL_COUNT; ++i) {
+        config.motor.wheel[i] = &krabWheelMotors[i];
+        config.motor.joint[i] = &krabJointMotors[i];
+    }
+    const bool initialized = Krab_Init(&krabInstance, &config);
+    configASSERT(initialized);
+}
+
 static const MonitorTaskConfig_t monitorTasks[] =
 {
     {
@@ -36,6 +122,15 @@ static const MonitorTaskConfig_t monitorTasks[] =
         .context = NULL,
         .heartbeat = &robot_heartbeat,
     },
+    {
+        .name = "KrabChassis",
+        .task_handle = &KrabChassisTaskHandle,
+        .period_ms = TASK_KRAB_PERIOD_MS,
+        .timeout_ms = MONITOR_KRAB_TIMEOUT_MS,
+        .on_event = SystemMonitor_OnTaskEvent,
+        .context = NULL,
+        .heartbeat = &krab_heartbeat,
+    },
 };
 
 static void Module_MonitorInit(void)
@@ -56,5 +151,6 @@ static void Module_MonitorInit(void)
 
 void Module_Init(void)
 {
+    Module_KrabInit();
     Module_MonitorInit();
 }

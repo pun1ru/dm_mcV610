@@ -3,6 +3,7 @@
 
 #include "CAN_driver.h"
 #include "monitor.h"
+#include "krab.h"
 #include "queue.h"
 #include "referee.h"
 #include "../../LibSE/Drivers/RC/remote_input.h"
@@ -36,14 +37,20 @@ extern UartInstance_t uart_instances[SYSTEM_UART_INSTANCE_COUNT];
 extern Referee_t referee_receiver;
 extern RemoteReceiver_t remoteReceiver;
 
+extern RMMotor_t krabWheelMotors[KRAB_WHEEL_COUNT];
+extern DMMotor_t krabJointMotors[KRAB_WHEEL_COUNT];
+extern const KrabPeriph_t krabPeriph; // 定义于 module_init.c，供 Motor_Init 共用
+extern Krab_t krabInstance;
 extern Monitor_t systemMonitor;
 extern Robot_t robotInstance;
 extern MonitorHeartbeat_t can_tx_heartbeat;
 extern MonitorHeartbeat_t uart_tx_heartbeat;
 extern MonitorHeartbeat_t robot_heartbeat;
+extern MonitorHeartbeat_t krab_heartbeat;
 extern TaskHandle_t MonitorTaskHandle;
 extern TaskHandle_t CanTransmitTaskHandle;
 extern TaskHandle_t UartTransmitTaskHandle;
 extern TaskHandle_t RobotTaskHandle;
+extern TaskHandle_t KrabChassisTaskHandle;
 
 #endif

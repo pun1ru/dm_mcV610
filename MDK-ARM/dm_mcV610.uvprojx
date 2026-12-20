@@ -341,7 +341,7 @@
               <MiscControls></MiscControls>
               <Define>USE_HAL_DRIVER,STM32H723xx</Define>
               <Undefine></Undefine>
-              <IncludePath>../Core/Inc;../LibSE/BSP;../LibSE/BSP/STM32H7/CAN;../LibSE/BSP/STM32H7/SPI;../LibSE/BSP/STM32H7/PWM;../LibSE/BSP/STM32H7/UART;../LibSE/BSP/STM32H7/Timer;../LibSE/BSP/STM32H7/GPIO;../LibSE/Drivers/Buzzer;../LibSE/Drivers/WS2812;../LibSE/Drivers/Bmi088;../LibSE/Drivers/Referee;../LibSE/Drivers/RC;../LibSE/Algorithm/Key;../LibSE/Drivers/RC/DT7;../LibSE/Drivers/RC/VT13;../LibSE/Drivers/UI;../LibSE/Drivers/Motor;../LibSE/Drivers/Motor/DMMotor;../LibSE/Drivers/Motor/LKMotor;../LibSE/Drivers/Motor/RMMotor;../LibSE/Algorithm/Math;../LibSE/Algorithm/Control/PID;../LibSE/Algorithm/Control/ADRC;../LibSE/Algorithm/Process/kalman_filter;../LibSE/Algorithm/Process/ekf;../LibSE/Algorithm/INS/Madgwick;../LibSE/Algorithm/Kinematics;../LibSE/Algorithm/Dynamics;../LibSE/Module/INS;../LibSE/Module/Gimbal;../LibSE/Module/Krab;../LibSE/Module/Arm;../LibSE/Module/Station;../LibSE/Module/Debug;../LibSE/Module/Host;../LibSE/Module/Shooter;../LibSE/Module/Stir;../LibSE/Module/Monitor;../LibSE/minimal_state;../App;../App/Init;../App/System;../App/Robot;../qp/generated;../Middlewares/Third_Party/qpc/include;../Middlewares/Third_Party/qpc/ports/config;../Middlewares/Third_Party/qpc/ports/qep-only;../Drivers/STM32H7xx_HAL_Driver/Inc;../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32H7xx/Include;../Drivers/CMSIS/Include;../USB_DEVICE/App;../USB_DEVICE/Target;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F;../Middlewares/ST/STM32_USB_Device_Library/Core/Inc;../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc</IncludePath>
+              <IncludePath>../Core/Inc;../LibSE/BSP;../LibSE/BSP/STM32H7/CAN;../LibSE/BSP/STM32H7/SPI;../LibSE/BSP/STM32H7/PWM;../LibSE/BSP/STM32H7/UART;../LibSE/BSP/STM32H7/Timer;../LibSE/BSP/STM32H7/GPIO;../LibSE/Drivers/Buzzer;../LibSE/Drivers/WS2812;../LibSE/Drivers/Bmi088;../LibSE/Drivers/Referee;../LibSE/Drivers/SuperCap;../LibSE/Drivers/RC;../LibSE/Algorithm/Key;../LibSE/Drivers/RC/DT7;../LibSE/Drivers/RC/VT13;../LibSE/Drivers/UI;../LibSE/Drivers/Motor;../LibSE/Drivers/Motor/DMMotor;../LibSE/Drivers/Motor/LKMotor;../LibSE/Drivers/Motor/RMMotor;../LibSE/Algorithm/Math;../LibSE/Algorithm/Control/PID;../LibSE/Algorithm/Control/Power;../LibSE/Algorithm/Control/ADRC;../LibSE/Algorithm/Process/kalman_filter;../LibSE/Algorithm/Process/ekf;../LibSE/Algorithm/INS/Madgwick;../LibSE/Algorithm/Kinematics/Arm;../LibSE/Algorithm/Kinematics/Chassis;../LibSE/Algorithm/Dynamics/Arm;../LibSE/Algorithm/Dynamics/Chassis;../LibSE/Module/INS;../LibSE/Module/Gimbal;../LibSE/Module/Krab;../LibSE/Module/Arm;../LibSE/Module/Station;../LibSE/Module/Debug;../LibSE/Module/Host;../LibSE/Module/Shooter;../LibSE/Module/Stir;../LibSE/Module/Monitor;../LibSE/minimal_state;../App;../App/Init;../App/System;../App/Robot;../qp/generated;../Middlewares/Third_Party/qpc/include;../Middlewares/Third_Party/qpc/ports/config;../Middlewares/Third_Party/qpc/ports/qep-only;../Drivers/STM32H7xx_HAL_Driver/Inc;../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32H7xx/Include;../Drivers/CMSIS/Include;../USB_DEVICE/App;../USB_DEVICE/Target;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F;../Middlewares/ST/STM32_USB_Device_Library/Core/Inc;../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -396,6 +396,16 @@
               <FilePath>../LibSE/Algorithm/Control/ADRC/adrc.h</FilePath>
             </File>
             <File>
+              <FileName>chassis_power.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/Algorithm/Control/Power/chassis_power.c</FilePath>
+            </File>
+            <File>
+              <FileName>chassis_power.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/Algorithm/Control/Power/chassis_power.h</FilePath>
+            </File>
+            <File>
               <FileName>pid.c</FileName>
               <FileType>1</FileType>
               <FilePath>../LibSE/Algorithm/Control/PID/pid.c</FilePath>
@@ -416,64 +426,119 @@
               <FilePath>../LibSE/Algorithm/INS/Madgwick/Madgwick.h</FilePath>
             </File>
             <File>
+              <FileName>chassis_motor_model.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/Algorithm/Dynamics/Chassis/chassis_motor_model.c</FilePath>
+            </File>
+            <File>
+              <FileName>chassis_motor_model.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/Algorithm/Dynamics/Chassis/chassis_motor_model.h</FilePath>
+            </File>
+            <File>
+              <FileName>chassis_kinematics.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/Algorithm/Kinematics/Chassis/chassis_kinematics.c</FilePath>
+            </File>
+            <File>
+              <FileName>chassis_kinematics.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/Algorithm/Kinematics/Chassis/chassis_kinematics.h</FilePath>
+            </File>
+            <File>
+              <FileName>fixed_wheel.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/Algorithm/Kinematics/Chassis/fixed_wheel.h</FilePath>
+            </File>
+            <File>
+              <FileName>omni.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/Algorithm/Kinematics/Chassis/omni.c</FilePath>
+            </File>
+            <File>
+              <FileName>omni.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/Algorithm/Kinematics/Chassis/omni.h</FilePath>
+            </File>
+            <File>
+              <FileName>swerve.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/Algorithm/Kinematics/Chassis/swerve.c</FilePath>
+            </File>
+            <File>
+              <FileName>swerve.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/Algorithm/Kinematics/Chassis/swerve.h</FilePath>
+            </File>
+            <File>
+              <FileName>mecanum.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/Algorithm/Kinematics/Chassis/mecanum.c</FilePath>
+            </File>
+            <File>
+              <FileName>mecanum.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/Algorithm/Kinematics/Chassis/mecanum.h</FilePath>
+            </File>
+            <File>
               <FileName>dh.c</FileName>
               <FileType>1</FileType>
-              <FilePath>../LibSE/Algorithm/Kinematics/dh.c</FilePath>
+              <FilePath>../LibSE/Algorithm/Kinematics/Arm/dh.c</FilePath>
             </File>
             <File>
               <FileName>dh.h</FileName>
               <FileType>5</FileType>
-              <FilePath>../LibSE/Algorithm/Kinematics/dh.h</FilePath>
+              <FilePath>../LibSE/Algorithm/Kinematics/Arm/dh.h</FilePath>
             </File>
             <File>
               <FileName>ik_analytic6.c</FileName>
               <FileType>1</FileType>
-              <FilePath>../LibSE/Algorithm/Kinematics/ik_analytic6.c</FilePath>
+              <FilePath>../LibSE/Algorithm/Kinematics/Arm/ik_analytic6.c</FilePath>
             </File>
             <File>
               <FileName>ik_srs7.c</FileName>
               <FileType>1</FileType>
-              <FilePath>../LibSE/Algorithm/Kinematics/ik_srs7.c</FilePath>
+              <FilePath>../LibSE/Algorithm/Kinematics/Arm/ik_srs7.c</FilePath>
             </File>
             <File>
               <FileName>tcp_force6.c</FileName>
               <FileType>1</FileType>
-              <FilePath>../LibSE/Algorithm/Dynamics/tcp_force6.c</FilePath>
+              <FilePath>../LibSE/Algorithm/Dynamics/Arm/tcp_force6.c</FilePath>
             </File>
             <File>
               <FileName>tcp_force7.c</FileName>
               <FileType>1</FileType>
-              <FilePath>../LibSE/Algorithm/Dynamics/tcp_force7.c</FilePath>
+              <FilePath>../LibSE/Algorithm/Dynamics/Arm/tcp_force7.c</FilePath>
             </File>
             <File>
               <FileName>ik_analytic.c</FileName>
               <FileType>1</FileType>
-              <FilePath>../LibSE/Algorithm/Kinematics/ik_analytic.c</FilePath>
+              <FilePath>../LibSE/Algorithm/Kinematics/Arm/ik_analytic.c</FilePath>
             </File>
             <File>
               <FileName>tcp_force.c</FileName>
               <FileType>1</FileType>
-              <FilePath>../LibSE/Algorithm/Dynamics/tcp_force.c</FilePath>
+              <FilePath>../LibSE/Algorithm/Dynamics/Arm/tcp_force.c</FilePath>
             </File>
             <File>
               <FileName>traj_joint.c</FileName>
               <FileType>1</FileType>
-              <FilePath>../LibSE/Algorithm/Kinematics/traj_joint.c</FilePath>
+              <FilePath>../LibSE/Algorithm/Kinematics/Arm/traj_joint.c</FilePath>
             </File>
             <File>
               <FileName>traj_cartesian.c</FileName>
               <FileType>1</FileType>
-              <FilePath>../LibSE/Algorithm/Kinematics/traj_cartesian.c</FilePath>
+              <FilePath>../LibSE/Algorithm/Kinematics/Arm/traj_cartesian.c</FilePath>
             </File>
             <File>
               <FileName>ik_numeric.c</FileName>
               <FileType>1</FileType>
-              <FilePath>../LibSE/Algorithm/Kinematics/ik_numeric.c</FilePath>
+              <FilePath>../LibSE/Algorithm/Kinematics/Arm/ik_numeric.c</FilePath>
             </File>
             <File>
               <FileName>ik_numeric.h</FileName>
               <FileType>5</FileType>
-              <FilePath>../LibSE/Algorithm/Kinematics/ik_numeric.h</FilePath>
+              <FilePath>../LibSE/Algorithm/Kinematics/Arm/ik_numeric.h</FilePath>
             </File>
             <File>
               <FileName>algorism.c</FileName>
@@ -726,6 +791,11 @@
               <FilePath>../LibSE/Drivers/Referee/referee.c</FilePath>
             </File>
             <File>
+              <FileName>super_cap.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/Drivers/SuperCap/super_cap.c</FilePath>
+            </File>
+            <File>
               <FileName>judge_receive.h</FileName>
               <FileType>5</FileType>
               <FilePath>../LibSE/Drivers/Referee/judge_receive.h</FilePath>
@@ -734,6 +804,11 @@
               <FileName>referee.h</FileName>
               <FileType>5</FileType>
               <FilePath>../LibSE/Drivers/Referee/referee.h</FilePath>
+            </File>
+            <File>
+              <FileName>super_cap.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/Drivers/SuperCap/super_cap.h</FilePath>
             </File>
             <File>
               <FileName>UI_driver.c</FileName>
@@ -804,6 +879,16 @@
               <FileName>krab.h</FileName>
               <FileType>5</FileType>
               <FilePath>../LibSE/Module/Krab/krab.h</FilePath>
+            </File>
+            <File>
+              <FileName>krab_wheelctrl.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../LibSE/Module/Krab/krab_wheelctrl.c</FilePath>
+            </File>
+            <File>
+              <FileName>krab_wheelctrl.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../LibSE/Module/Krab/krab_wheelctrl.h</FilePath>
             </File>
             <File>
               <FileName>arm.c</FileName>
@@ -1055,7 +1140,7 @@
               <FileType>5</FileType>
               <FilePath>../App/Robot/robot_types.h</FilePath>
             </File>
-          <File>
+            <File>
               <FileName>robot_mapping.c</FileName>
               <FileType>1</FileType>
               <FilePath>../App/Robot/robot_mapping.c</FilePath>

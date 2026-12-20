@@ -20,6 +20,7 @@ project:
         - ../LibSE/Drivers/Bmi088
         - ../LibSE/Drivers/DMIMU
         - ../LibSE/Drivers/Referee
+        - ../LibSE/Drivers/SuperCap
         - ../LibSE/Drivers/RC/DT7
         - ../LibSE/Drivers/RC/VT13
         - ../LibSE/Drivers/UI
@@ -30,11 +31,16 @@ project:
         - ../LibSE/Algorithm/Math
         - ../LibSE/Algorithm/Control/PID
         - ../LibSE/Algorithm/Control/ADRC
-        - ../LibSE/Algorithm/Dynamics
+        - ../LibSE/Algorithm/Dynamics/Arm
+        - ../LibSE/Algorithm/Dynamics/Chassis
         - ../LibSE/Algorithm/Process/kalman_filter
         - ../LibSE/Algorithm/Process/ekf
         - ../LibSE/Algorithm/INS/Madgwick
-        - ../LibSE/Algorithm/Kinematics
+        - ../LibSE/Algorithm/Kinematics/Arm
+        - ../LibSE/Algorithm/Control/Power
+        - ../LibSE/Module/Krab
+        - ../LibSE/Algorithm/Key
+        - ../LibSE/Algorithm/Kinematics/Chassis
         - ../LibSE/Module/INS
         - ../LibSE/Module/Gimbal
         - ../LibSE/Module/Arm
@@ -148,8 +154,10 @@ project:
         - file: ../LibSE/Drivers/RC/VT13/VT13_rc_ctrl.h
         - file: ../LibSE/Drivers/Referee/judge_receive.c
         - file: ../LibSE/Drivers/Referee/referee.c
+        - file: ../LibSE/Drivers/SuperCap/super_cap.c
         - file: ../LibSE/Drivers/Referee/judge_receive.h
         - file: ../LibSE/Drivers/Referee/referee.h
+        - file: ../LibSE/Drivers/SuperCap/super_cap.h
         - file: ../LibSE/Drivers/UI/UI_driver.c
         - file: ../LibSE/Drivers/UI/UI_driver.h
         - file: ../LibSE/Drivers/WS2812/ws2812_board.c
@@ -160,16 +168,27 @@ project:
         - file: ../LibSE/Algorithm/Control/ADRC/adrc.h
         - file: ../LibSE/Algorithm/Control/PID/pid.c
         - file: ../LibSE/Algorithm/Control/PID/pid.h
-        - file: ../LibSE/Algorithm/Dynamics/dynamics.c
-        - file: ../LibSE/Algorithm/Dynamics/dynamics.h
+        - file: ../LibSE/Algorithm/Dynamics/Chassis/chassis_motor_model.c
+        - file: ../LibSE/Algorithm/Dynamics/Chassis/chassis_motor_model.h
+        - file: ../LibSE/Algorithm/Kinematics/Chassis/chassis_kinematics.c
+        - file: ../LibSE/Algorithm/Kinematics/Chassis/chassis_kinematics.h
+        - file: ../LibSE/Algorithm/Kinematics/Chassis/fixed_wheel.h
+        - file: ../LibSE/Algorithm/Kinematics/Chassis/mecanum.c
+        - file: ../LibSE/Algorithm/Kinematics/Chassis/mecanum.h
+        - file: ../LibSE/Algorithm/Kinematics/Chassis/omni.c
+        - file: ../LibSE/Algorithm/Kinematics/Chassis/omni.h
+        - file: ../LibSE/Algorithm/Kinematics/Chassis/swerve.c
+        - file: ../LibSE/Algorithm/Kinematics/Chassis/swerve.h
+        - file: ../LibSE/Algorithm/Dynamics/Arm/dynamics.c
+        - file: ../LibSE/Algorithm/Dynamics/Arm/dynamics.h
         - file: ../LibSE/Algorithm/INS/Madgwick/Madgwick.c
         - file: ../LibSE/Algorithm/INS/Madgwick/Madgwick.h
-        - file: ../LibSE/Algorithm/Kinematics/dh.c
-        - file: ../LibSE/Algorithm/Kinematics/dh.h
-        - file: ../LibSE/Algorithm/Kinematics/ik_numeric.c
-        - file: ../LibSE/Algorithm/Kinematics/ik_numeric.h
-        - file: ../LibSE/Algorithm/Kinematics/kinematics.c
-        - file: ../LibSE/Algorithm/Kinematics/kinematics.h
+        - file: ../LibSE/Algorithm/Kinematics/Arm/dh.c
+        - file: ../LibSE/Algorithm/Kinematics/Arm/dh.h
+        - file: ../LibSE/Algorithm/Kinematics/Arm/ik_numeric.c
+        - file: ../LibSE/Algorithm/Kinematics/Arm/ik_numeric.h
+        - file: ../LibSE/Algorithm/Kinematics/Arm/kinematics.c
+        - file: ../LibSE/Algorithm/Kinematics/Arm/kinematics.h
         - file: ../LibSE/Algorithm/Math/algorism.c
         - file: ../LibSE/Algorithm/Math/algorism.h
         - file: ../LibSE/Algorithm/Math/arm_matrix.h

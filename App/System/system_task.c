@@ -1,4 +1,5 @@
 #include "system_task.h"
+#include "robot_adapter.h"
 
 #include "FreeRTOS.h"
 #include "WS2812.h"
@@ -51,6 +52,10 @@ void MonitorTask(void *argument)
     }
 }
 
+// RobotTask 发布底盘指令，底盘任务独占 Krab 实例；遥控掉线或请求过期时保护。
+static TickType_t krab_request_tick;
+static KrabInput_t krab_request;
+
 void RobotTask(void *argument)
 {
     TickType_t last_wake;
@@ -62,9 +67,39 @@ void RobotTask(void *argument)
     {
         Monitor_CycleBegin(robot_heartbeat);
         Robot_Run(&robotInstance);
+        const KrabInput_t request = RobotAdapter_ChassisInput(&robotInstance);
+        taskENTER_CRITICAL();
+        krab_request = request;
+        krab_request_tick = xTaskGetTickCount();
+        taskEXIT_CRITICAL();
         Monitor_CycleEnd(robot_heartbeat);
         Monitor_Heartbeat(robot_heartbeat);
         vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(TASK_ROBOT_PERIOD_MS));
+    }
+}
+
+/* Hero 的 IMU -> Estimate -> Control 链由 2 ms 节拍驱动，这里独立定周期。 */
+void KrabChassisTask(void *argument)
+{
+    (void)argument;
+    TickType_t last_wake = xTaskGetTickCount();
+    const TickType_t period = pdMS_TO_TICKS(TASK_KRAB_PERIOD_MS);
+    for (;;)
+    {
+        Monitor_CycleBegin(krab_heartbeat);
+        taskENTER_CRITICAL();
+        KrabInput_t input = krab_request;
+        const TickType_t age = xTaskGetTickCount() - krab_request_tick;
+        taskEXIT_CRITICAL();
+        if (age > pdMS_TO_TICKS(5U * TASK_ROBOT_PERIOD_MS))
+            input = (KrabInput_t){.state = KRAB_PROTECTED};
+        Krab_Input(&krabInstance, &input);
+        Krab_Run(&krabInstance);
+        Monitor_CycleEnd(krab_heartbeat);
+        Monitor_Heartbeat(krab_heartbeat);
+        vTaskDelayUntil(&last_wake, period);
+        if ((TickType_t)(xTaskGetTickCount() - last_wake) >= period)
+            last_wake = xTaskGetTickCount();
     }
 }
 

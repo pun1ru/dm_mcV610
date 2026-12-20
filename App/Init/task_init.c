@@ -24,6 +24,9 @@ static void Board_TaskCreate(void)
                 TASK_UART_TRANSMIT_PRIORITY, &UartTransmitTaskHandle);
     xTaskCreate(RobotTask, "RobotTask", TASK_ROBOT_STACK_SIZE, NULL,
                 TASK_ROBOT_PRIORITY, &RobotTaskHandle);
+    const BaseType_t created = xTaskCreate(KrabChassisTask, "KrabChassisTask", TASK_KRAB_STACK_SIZE,
+                                          NULL, TASK_KRAB_PRIORITY, &KrabChassisTaskHandle);
+    configASSERT(created == pdPASS);
 }
 
 /*--------------------------------------入口--------------------------------------*/

@@ -11,6 +11,9 @@ Referee_t referee_receiver;
 RemoteReceiver_t remoteReceiver;
 
 /*--------------------------------------模块实例--------------------------------------*/
+RMMotor_t krabWheelMotors[KRAB_WHEEL_COUNT];
+DMMotor_t krabJointMotors[KRAB_WHEEL_COUNT];
+Krab_t krabInstance;
 Monitor_t systemMonitor;
 Robot_t robotInstance;
 
@@ -18,8 +21,10 @@ Robot_t robotInstance;
 MonitorHeartbeat_t can_tx_heartbeat;
 MonitorHeartbeat_t uart_tx_heartbeat;
 MonitorHeartbeat_t robot_heartbeat;
+MonitorHeartbeat_t krab_heartbeat;
 
 TaskHandle_t MonitorTaskHandle;
 TaskHandle_t CanTransmitTaskHandle;
 TaskHandle_t UartTransmitTaskHandle;
 TaskHandle_t RobotTaskHandle;
+TaskHandle_t KrabChassisTaskHandle;
