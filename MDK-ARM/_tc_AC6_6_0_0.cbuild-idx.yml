@@ -1,0 +1,22 @@
+build-idx:
+  generated-by: csolution version 2.16.1+p1-g25e5e3af
+  target: dm_mcV610
+  csolution: _tc_AC6_6_0_0.csolution.yml
+  tmpdir: tmp/dm_mcV610/default
+  cprojects:
+    - cproject: dm_mcV610.cproject.yml
+  cbuilds:
+    - cbuild: out/dm_mcV610/dm_mcV610/dm_mcV610+dm_mcV610.cbuild.yml
+      project: dm_mcV610
+      configuration: +dm_mcV610
+      messages:
+        errors:
+          - no toolchain cmake files found for 'AC6' in 'C:/Users/xiaomi/.vscode/extensions/arm.cmsis-csolution-1.74.0-win32-x64/tools/cmsis-toolbox/etc' directory
+        warnings:
+          - file 'F:/robomaster/dm_mcV610-7axisarm/dm_mcV610-7axisarm/MDK-ARM/.cmsis/_tc_AC6_6_0_0+dm_mcV610.dbgconf' not found; use --update-rte
+        info:
+          - _tc_AC6_6_0_0.cbuild-pack.yml - file generated successfully
+          - dm_mcV610+dm_mcV610.cbuild.yml - file generated successfully
+      packs-unused:
+        - pack: ARM::CMSIS-NN@4.1.0
+      rebuild: true

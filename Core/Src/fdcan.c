@@ -55,7 +55,7 @@ void MX_FDCAN1_Init(void)
   hfdcan1.Init.DataTimeSeg2 = 1;
   hfdcan1.Init.MessageRAMOffset = 0;
   hfdcan1.Init.StdFiltersNbr = 1;
-  hfdcan1.Init.ExtFiltersNbr = 0;
+  hfdcan1.Init.ExtFiltersNbr = 1;
   hfdcan1.Init.RxFifo0ElmtsNbr = 32;
   hfdcan1.Init.RxFifo0ElmtSize = FDCAN_DATA_BYTES_8;
   hfdcan1.Init.RxFifo1ElmtsNbr = 0;
@@ -72,7 +72,10 @@ void MX_FDCAN1_Init(void)
     Error_Handler();
   }
   /* USER CODE BEGIN FDCAN1_Init 2 */
-
+  /* 保持自动重发（CCCR.DAR=0）。.ioc 已设为 ENABLE，这里再清一次作为防御。
+   * LK 电机的指令 ID 和回包 ID 是同一个（0x140+ID）：若 DAR=1，J4 的回包
+   * （0x142）压掉 J6 的指令（0x146）后，该指令会被静默丢弃，J6 永远不回包。 */
+  CLEAR_BIT(FDCAN1->CCCR, FDCAN_CCCR_DAR);
   /* USER CODE END FDCAN1_Init 2 */
 
 }
@@ -103,7 +106,7 @@ void MX_FDCAN2_Init(void)
   hfdcan2.Init.DataTimeSeg2 = 1;
   hfdcan2.Init.MessageRAMOffset = 0x406;
   hfdcan2.Init.StdFiltersNbr = 1;
-  hfdcan2.Init.ExtFiltersNbr = 0;
+  hfdcan2.Init.ExtFiltersNbr = 1;
   hfdcan2.Init.RxFifo0ElmtsNbr = 0;
   hfdcan2.Init.RxFifo0ElmtSize = FDCAN_DATA_BYTES_8;
   hfdcan2.Init.RxFifo1ElmtsNbr = 32;
@@ -120,7 +123,8 @@ void MX_FDCAN2_Init(void)
     Error_Handler();
   }
   /* USER CODE BEGIN FDCAN2_Init 2 */
-
+  /* 打开自动重发（CCCR.DAR=0），原因见 FDCAN1_Init 2 的注释 */
+  CLEAR_BIT(FDCAN2->CCCR, FDCAN_CCCR_DAR);
   /* USER CODE END FDCAN2_Init 2 */
 
 }
@@ -151,7 +155,7 @@ void MX_FDCAN3_Init(void)
   hfdcan3.Init.DataTimeSeg2 = 1;
   hfdcan3.Init.MessageRAMOffset = 0x812;
   hfdcan3.Init.StdFiltersNbr = 1;
-  hfdcan3.Init.ExtFiltersNbr = 0;
+  hfdcan3.Init.ExtFiltersNbr = 1;
   hfdcan3.Init.RxFifo0ElmtsNbr = 0;
   hfdcan3.Init.RxFifo0ElmtSize = FDCAN_DATA_BYTES_8;
   hfdcan3.Init.RxFifo1ElmtsNbr = 32;
@@ -168,7 +172,8 @@ void MX_FDCAN3_Init(void)
     Error_Handler();
   }
   /* USER CODE BEGIN FDCAN3_Init 2 */
-
+  /* 打开自动重发（CCCR.DAR=0），原因见 FDCAN1_Init 2 的注释 */
+  CLEAR_BIT(FDCAN3->CCCR, FDCAN_CCCR_DAR);
   /* USER CODE END FDCAN3_Init 2 */
 
 }

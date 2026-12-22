@@ -1,0 +1,10 @@
+CompileFlags:
+  CompilationDatabase: f:\robomaster\dm_mcV610-7axisarm\dm_mcV610-7axisarm\MDK-ARM\out\dm_mcV610\dm_mcV610
+
+---
+If:
+  PathMatch: .*\.(c|C|h)$
+CompileFlags:
+  Add:
+    - -include
+    - f:\robomaster\dm_mcV610-7axisarm\dm_mcV610-7axisarm\MDK-ARM\out\dm_mcV610\dm_mcV610\compile_macros_c.h

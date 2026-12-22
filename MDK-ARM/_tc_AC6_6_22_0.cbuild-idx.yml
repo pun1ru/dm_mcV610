@@ -1,0 +1,22 @@
+build-idx:
+  generated-by: csolution version 2.16.1+p1-g25e5e3af
+  target: dm_mcV610
+  csolution: _tc_AC6_6_22_0.csolution.yml
+  cbuild-run: out/_tc_AC6_6_22_0+dm_mcV610.cbuild-run.yml
+  tmpdir: tmp/dm_mcV610/default
+  cprojects:
+    - cproject: dm_mcV610.cproject.yml
+  cbuilds:
+    - cbuild: out/dm_mcV610/dm_mcV610/dm_mcV610+dm_mcV610.cbuild.yml
+      project: dm_mcV610
+      configuration: +dm_mcV610
+      messages:
+        warnings:
+          - file 'F:/robomaster/dm_mcV610-7axisarm/dm_mcV610-7axisarm/MDK-ARM/.cmsis/_tc_AC6_6_22_0+dm_mcV610.dbgconf' not found; use --update-rte
+        info:
+          - _tc_AC6_6_22_0.cbuild-pack.yml - file is already up-to-date
+          - _tc_AC6_6_22_0+dm_mcV610.cbuild-run.yml - file generated successfully
+          - dm_mcV610+dm_mcV610.cbuild.yml - file generated successfully
+      packs-unused:
+        - pack: ARM::CMSIS-NN@4.1.0
+      rebuild: true
