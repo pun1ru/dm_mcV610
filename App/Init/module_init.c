@@ -8,7 +8,7 @@
 
 /* Krab 外设挂载，电机注册与模块反馈绑定共用同一总线配置。 */
 #define KRAB_WHEEL_CAN_INDEX          SYSTEM_CAN1_INDEX
-#define KRAB_JOINT_CAN_INDEX          SYSTEM_CAN3_INDEX
+#define KRAB_JOINT_CAN_INDEX          SYSTEM_CAN2_INDEX
 #define KRAB_SUPER_CAP_CAN_INDEX      SYSTEM_CAN3_INDEX
 #define KRAB_SUPER_CAP_RX_ID          0x211U  // 电容板 -> 主控：状态反馈
 #define KRAB_SUPER_CAP_TX_ID          0x200U  // 主控 -> 电容板：功率限制，板端 ROBOT_TYPE=1；2 时改为 0x2FF
