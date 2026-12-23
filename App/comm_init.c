@@ -22,6 +22,25 @@ static void CANQueueSetsInit(void)
     }
 }
 
+/* Monitor only: never feed test frames into the arm state machine. */
+volatile uint32_t b2b_test_rx_count, b2b_test_tx_ms, b2b_test_rx_ms;
+volatile uint16_t b2b_test_rx_seq;
+volatile uint8_t b2b_test_bound;
+static void B2B_TestRx(void *ctx, uint16_t id, const uint8_t *data, uint8_t len)
+{
+    (void)ctx;
+    (void)id;
+    if (len != 8U || data[0] != 0xA5U || data[1] != 0x5AU) return;
+    uint16_t seq;
+    uint32_t ms;
+    memcpy(&seq, data + 2, sizeof(seq));
+    memcpy(&ms, data + 4, sizeof(ms));
+    b2b_test_rx_seq = seq;
+    b2b_test_tx_ms = ms;
+    b2b_test_rx_ms = HAL_GetTick();
+    ++b2b_test_rx_count;
+}
+
 static void Comm_CanRegister(void)
 {
     memset(can_instances, 0, sizeof(can_instances));
@@ -36,6 +55,8 @@ static void Comm_CanRegister(void)
     can_instances[SYSTEM_CAN3_INDEX].rx_fifo = FDCAN_RX_FIFO1;
 
     CAN_RegisterInstances(can_instances, SYSTEM_CAN_INSTANCE_COUNT);
+    b2b_test_bound = CAN_BindRx(&can_instances[SYSTEM_CAN3_INDEX], 0x22FU,
+                                B2B_TestRx, NULL) == pdPASS;
     CANTransmit_QueueInit();
     CANQueueSetsInit();
 }
@@ -102,13 +123,7 @@ void Comm_ProcessCanTransmit(void)
 
     while (ready != NULL) {
         if (xQueueReceive(ready, &frame, 0U) == pdPASS) {
-            if (frame.extended != 0U) {
-                (void)BSP_CAN_SendExtended(frame.can, frame.id, frame.data,
-                                           frame.length);
-            } else {
-                (void)BSP_CAN_SendStandard(frame.can, (uint16_t)frame.id,
-                                       frame.data, frame.length);
-            }
+            (void)BSP_CAN_SendFrame(&frame);
         }
         ready = xQueueSelectFromSet(transmit_can_queues, 0U);//读空就退出
     }

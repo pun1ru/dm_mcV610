@@ -53,7 +53,7 @@ extern SemaphoreHandle_t buzzer_alert_sem;
 extern volatile uint8_t buzzer_alert_on;
 
 /*--------------------------------------电机实例--------------------------------------*/
-/* 六轴臂 J0~J5：J0 在 CAN3，J1~J2 在 CAN2，J3~J5 在 CAN1 */
+/* 六轴臂 J0~J5：J0~J2 在 CAN2，J3~J5 和夹爪在 CAN1 */
 extern LKMotor_t armJ0Motor;    /* 大 Yaw，MG8016-i6 */
 extern RSMotor_t armJ1Motor;    /* 大 Pitch，RS04 */
 extern RSMotor_t armJ2Motor;    /* 小 Pitch，RS03 */

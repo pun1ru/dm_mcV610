@@ -6,11 +6,10 @@
 //inverse 只影响力矩/电流指令方向（各驱动内部取反），不改变反馈，也不影响观测角
 //关节观测角的正负由 module_init.c 里 ArmConfig.param.direction 决定，见 arm_kinematics 的 Arm_UpdateJointAngle
 
-//六轴臂：J0 在 CAN3，J1~J2 在 CAN2，J3~J5 在 CAN1
+//六轴臂：J0~J2 在 CAN2，J3~J5 和夹爪在 CAN1
 //J0 大Yaw MG8016-i6 / J1 大Pitch RS04 / J2 小Pitch RS03 / J3 RollB 为 DM4340，J4 PitchF、J5 RollF 为 DM4310
 #define ARM_CAN1_INDEX                SYSTEM_CAN1_INDEX
 #define ARM_CAN2_INDEX                SYSTEM_CAN2_INDEX
-#define ARM_CAN3_INDEX                SYSTEM_CAN3_INDEX
 
 #define ARM_LK_CONTROL_MODE           MODE_TORQUE
 #define ARM_RS_CONTROL_MODE           MODE_TORQUE
@@ -22,7 +21,7 @@
 //  DM：位置 [P_MIN, P_MAX] 线性映射到 0~65535 的原始值，P 范围见 s_dmLsb*
 //零点使用当前实机标定值。
 
-//J0 大Yaw MG8016-i6，CAN3，指令/回包 ID 0x141
+//J0 大Yaw MG8016-i6，CAN2，指令/回包 ID 0x141
 #define ARM_J0_MOTOR_MODEL            LK_MG8016_I6
 #define ARM_J0_MOTOR_ID               1U
 #define ARM_J0_FEEDBACK_ID            (LK_CAN_COMMAND_ID_BASE + ARM_J0_MOTOR_ID)
@@ -136,7 +135,6 @@ void Motor_Init(void)
 {
     CanInstance_t *can1 = &can_instances[ARM_CAN1_INDEX];
     CanInstance_t *can2 = &can_instances[ARM_CAN2_INDEX];
-    CanInstance_t *can3 = &can_instances[ARM_CAN3_INDEX];
 
     const LKMotorConfig_t j0_config = Motor_LkConfig(ARM_J0_MOTOR_MODEL, ARM_J0_MOTOR_ID,
                                                      ARM_J0_FEEDBACK_ID, ARM_J0_ZERO_POINT, ARM_J0_INVERSE);
@@ -154,7 +152,7 @@ void Motor_Init(void)
         DM_4310, ARM_GRIPPER_MOTOR_ID, ARM_GRIPPER_FEEDBACK_ID,
         ARM_GRIPPER_ZERO_POINT, ARM_GRIPPER_INVERSE, &s_dmLsbGripper);
 
-    LKMotor_Init(&armJ0Motor, can3->can, &j0_config);
+    LKMotor_Init(&armJ0Motor, can2->can, &j0_config);
     RSMotor_Init(&armJ1Motor, can2->can, &j1_config);
     RSMotor_Init(&armJ2Motor, can2->can, &j2_config);
     DMMotor_Init(&armJ3Motor, can1->can, &j3_config);

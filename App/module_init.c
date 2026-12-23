@@ -234,12 +234,11 @@ static const float armGravityBeta[ARM_GRAVITY_BETA_DIM_OF(ARM_JOINT_NUM)] = {
 //ARM_TRAJ / ARM_TRAJ_CART 的测试终点，J0..J5 顺序，单位 deg，按单圈绝对角解释；笛卡尔终点位姿由它按 DH 表正解得到
 #define ARM_TRAJ_END_ABS_DEG          {0.0f, -150.0f, 60.0f, 0.0f, 0.0f, 0.0f}
 
-//J0 在 CAN3，J1~J2 在 CAN2，J3~J5 在 CAN1，反馈在 Arm_Init 里绑到对应 CAN
+//J0~J2 在 CAN2，J3~J5 和夹爪在 CAN1，反馈在 Arm_Init 里绑到对应 CAN
 static void Module_ArmInit(void)
 {
     CanInstance_t *can1 = &can_instances[SYSTEM_CAN1_INDEX];
     CanInstance_t *can2 = &can_instances[SYSTEM_CAN2_INDEX];
-    CanInstance_t *can3 = &can_instances[SYSTEM_CAN3_INDEX];
 
     const ArmConfig_t config =
     {
@@ -247,7 +246,7 @@ static void Module_ArmInit(void)
         {
             .can =
             {
-                [ARM_J0] = can3,
+                [ARM_J0] = can2,
                 [ARM_J1] = can2,
                 [ARM_J2] = can2,
                 [ARM_J3] = can1,
