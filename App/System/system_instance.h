@@ -4,7 +4,6 @@
 #include "CAN_driver.h"
 #include "DMMotor.h"
 #include "debug.h"
-#include "LKMotor.h"
 #include "RMMotor.h"
 #include "gimbal.h"
 #include "gimbal_ammo_state.h"
@@ -14,6 +13,7 @@
 #include "referee.h"
 #include "remote_control.h"
 #include "shooter.h"
+#include "stir.h"
 #include "task.h"
 #include "uart_driver.h"
 
@@ -54,8 +54,8 @@ extern QueueHandle_t shooterCmdQueue;   /* 状态机 -> 摩擦轮，元素 Shoot
 extern QueueHandle_t debugMsgQueue;     /* 各模块 -> UART 发送任务，元素 DebugMsg_t */
 
 /*--------------------------------------电机实例--------------------------------------*/
-extern DMMotor_t gimbalYawMotor;
-extern LKMotor_t gimbalPitchMotor;
+extern DMMotor_t gimbalPitchMotor;
+extern DMMotor_t stirMotor;
 
 /* 摩擦轮：3 个 C620，同 hero_up 排布 左 右 上，ID 1~3，共用 0x200 一帧 */
 typedef enum {
@@ -73,12 +73,13 @@ extern Monitor_t systemMonitor;
 extern INS_t board_ins;
 extern Gimbal_t gimbalInstance;
 extern Shooter_t shooterInstance;
+extern Stir_t stirInstance;
 extern GimbalAmmoState_t gimbalAmmoState;
 
 /*--------------------------------------task 实例--------------------------------------*/
 /* 参与心跳监控的任务，值即 Monitor 的任务号，也是 systemTaskHeartbeat 的下标 */
 typedef enum {
-    SYSTEM_TASK_TRANSMIT = 0U,
+    SYSTEM_TASK_CAN_TRANSMIT = 0U,
     SYSTEM_TASK_UART_TRANSMIT,
     SYSTEM_TASK_INS,
     SYSTEM_TASK_GIMBAL,
@@ -91,7 +92,7 @@ typedef enum {
 extern MonitorHeartbeat_t systemTaskHeartbeat[SYSTEM_TASK_COUNT];
 
 extern TaskHandle_t MonitorTaskHandle;
-extern TaskHandle_t TransmitTaskHandle;
+extern TaskHandle_t CanTransmitTaskHandle;
 extern TaskHandle_t UartTransmitTaskHandle;
 extern TaskHandle_t INSTaskHandle;
 extern TaskHandle_t GimbalTaskHandle;

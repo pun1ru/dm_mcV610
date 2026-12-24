@@ -1,6 +1,8 @@
-#include "module_init.h"
+#include "system_init.h"
 
 #include "gimbal.h"
+#include "tim.h"
+#include "system_monitor.h"
 #include "system_define.h"
 #include "system_instance.h"
 
@@ -17,7 +19,7 @@
         .task_handle = &(handle),                               \
         .period_ms = (period),                                  \
         .timeout_ms = MONITOR_TASK_TIMEOUT_MS,                  \
-        .on_event = NULL,                                       \
+        .on_event = SystemMonitor_OnTaskEvent,                  \
         .context = NULL,                                        \
         .heartbeat = &systemTaskHeartbeat[id],                  \
     }
@@ -25,7 +27,7 @@
 /* 必须是 static：Monitor 只保存这个表的指针，不拷贝内容 */
 static const MonitorTaskConfig_t monitorTasks[SYSTEM_TASK_COUNT] =
 {
-    MONITOR_TASK_ENTRY(SYSTEM_TASK_TRANSMIT, "transmit", TransmitTaskHandle, TASK_TRANSMIT_PERIOD_MS),
+    MONITOR_TASK_ENTRY(SYSTEM_TASK_CAN_TRANSMIT, "can_tx", CanTransmitTaskHandle, TASK_CAN_TRANSMIT_PERIOD_MS),
     MONITOR_TASK_ENTRY(SYSTEM_TASK_UART_TRANSMIT, "uart_tx", UartTransmitTaskHandle, TASK_UART_TRANSMIT_PERIOD_MS),
     MONITOR_TASK_ENTRY(SYSTEM_TASK_INS, "ins", INSTaskHandle, TASK_INS_PERIOD_MS),
     MONITOR_TASK_ENTRY(SYSTEM_TASK_GIMBAL, "gimbal", GimbalTaskHandle, TASK_GIMBAL_PERIOD_MS),
@@ -51,6 +53,20 @@ static void Module_MonitorInit(void)
 /*--------------------------------------INS--------------------------------------*/
 #define INS_MADGWICK_BETA 0.05f
 
+/* IMU 温控：PID 参数沿用旧 imu_temp_ctrl，目标 50℃，70℃ 超温硬关断（回落到 65℃ 恢复），
+ * 传感器量程按 BMI088 的 -40~125℃ 判断有效；输出脉冲上限沿用旧的 500 */
+#define IMU_TEMP_CTRL_ENABLE          1U        //开了不要随便打断点!!!!
+#define IMU_TEMP_TARGET_C             50.0f
+#define IMU_TEMP_CUTOFF_C             70.0f
+#define IMU_TEMP_CUTOFF_HYST_C        5.0f
+#define IMU_TEMP_SENSOR_MIN_C         (-40.0f)
+#define IMU_TEMP_SENSOR_MAX_C         125.0f
+#define IMU_TEMP_PID_KP               100.0f
+#define IMU_TEMP_PID_KI               50.0f
+#define IMU_TEMP_PID_KD               10.0f
+#define IMU_TEMP_PID_OUTPUT_MAX       500.0f
+#define IMU_TEMP_PID_SUM_MAX          (IMU_TEMP_PID_OUTPUT_MAX / IMU_TEMP_PID_KI)
+
 static void Module_InsInit(void)
 {
     const INSConfig_t config =
@@ -66,11 +82,39 @@ static void Module_InsInit(void)
                 { 0.0f,  0.0f, -1.0f},
             },
         },
+        .temp =
+        {
+            .periph =
+            {
+                .timer = &htim3,
+                .channel = TIM_CHANNEL_4,
+            },
+            .param =
+            {
+                .target_temp_c = IMU_TEMP_TARGET_C,
+                .cutoff_temp_c = IMU_TEMP_CUTOFF_C,
+                .cutoff_hysteresis_c = IMU_TEMP_CUTOFF_HYST_C,
+                .sensor_min_c = IMU_TEMP_SENSOR_MIN_C,
+                .sensor_max_c = IMU_TEMP_SENSOR_MAX_C,
+                .pid =
+                {
+                    .kp = IMU_TEMP_PID_KP,
+                    .ki = IMU_TEMP_PID_KI,
+                    .kd = IMU_TEMP_PID_KD,
+                    .d_alpha = 0.0f,
+                    .sum_error_max = IMU_TEMP_PID_SUM_MAX,
+                    .output_max = IMU_TEMP_PID_OUTPUT_MAX,
+                },
+                .enable = IMU_TEMP_CTRL_ENABLE,
+            },
+        },
     };
     INS_Init(&board_ins, &config);
 }
 
 /*--------------------------------------云台--------------------------------------*/
+#define GIMBAL_FORCE_ZERO_OUTPUT       1U
+#define STIR_OUTPUT_ENABLE             1U
 //pitch限幅（关节角不是imu）
 #define GIMBAL_PITCH_MIN_DEG          (-15.0f)
 #define GIMBAL_PITCH_MAX_DEG          36.0f
@@ -78,7 +122,6 @@ static void Module_InsInit(void)
 #define GIMBAL_ANGLE_LOOP_DIV         5U
 #define GIMBAL_SPEED_LOOP_DIV         1U
 //用imu旋转到yaw系的角速度做闭环，yaw取z分量，pitch取y分量
-#define GIMBAL_YAW_SPEED_USE_GYRO     1U
 #define GIMBAL_PITCH_SPEED_USE_GYRO   1U
 #define GIMBAL_MS_PER_S               1000.0f
 
@@ -87,30 +130,9 @@ static void Module_InsInit(void)
 #define GIMBAL_LINK_PITCH_END_M       0.0f
 #define GIMBAL_DH_ALPHA_PITCH_DEG     90.0f
 #define GIMBAL_DH_ALPHA_END_DEG       90.0f
-//PID参数，只有yaw
+//PID参数，仅 Pitch
 static const GimbalGainSet_t gimbalGain =
 {
-    .axis[GIMBAL_YAW] =
-    {
-        .angle =
-        {
-            .kp = 5.0f,
-            .ki = 0.004f * GIMBAL_ANGLE_LOOP_DIV,
-            .kd = 0.0f,
-            .d_alpha = 0.0f,
-            .sum_error_max = 1000.0f / GIMBAL_ANGLE_LOOP_DIV,
-            .output_max = 200.0f,
-        },
-        .speed =
-        {
-            .kp = 0.02f,
-            .ki = 0.0f,
-            .kd = 0.0f,
-            .d_alpha = 0.4f,
-            .sum_error_max = 0.0f,
-            .output_max = 2.0f,
-        },
-    },
     .axis[GIMBAL_PITCH] =
     {
         .angle =
@@ -140,8 +162,7 @@ static void Module_GimbalInit(void)
     {
         .periph =
         {
-            .yaw_can = &can_instances[SYSTEM_CAN3_INDEX],
-            .pitch_can = &can_instances[SYSTEM_CAN1_INDEX],
+            .pitch_can = &can_instances[SYSTEM_CAN2_INDEX],
         },
         .comm =
         {
@@ -150,7 +171,6 @@ static void Module_GimbalInit(void)
         },
         .motor =
         {
-            .yaw = &gimbalYawMotor.base,
             .pitch = &gimbalPitchMotor.base,
         },
         .state = {.init_state = GIMBAL_PROTECTED},
@@ -171,11 +191,10 @@ static void Module_GimbalInit(void)
             .pitch_max_deg = GIMBAL_PITCH_MAX_DEG,
             .angle_loop_div = GIMBAL_ANGLE_LOOP_DIV,
             .speed_loop_div = GIMBAL_SPEED_LOOP_DIV,
-            .yaw_speed_use_gyro = GIMBAL_YAW_SPEED_USE_GYRO,
             .pitch_speed_use_gyro = GIMBAL_PITCH_SPEED_USE_GYRO,
             .period_s = (float)TASK_GIMBAL_PERIOD_MS / GIMBAL_MS_PER_S,
             .cmd_timeout_ms = GIMBAL_CMD_TIMEOUT_MS,
-            .force_zero_output = SYSTEM_GIMBAL_FORCE_ZERO_OUTPUT,
+            .force_zero_output = GIMBAL_FORCE_ZERO_OUTPUT,
         },
     };
     Gimbal_Init(&gimbalInstance, &config);
@@ -196,9 +215,9 @@ static void Module_ShooterInit(void)
         {
             .can =
             {
-                [SHOOTER_FRIC_LEFT] = &can_instances[SYSTEM_CAN2_INDEX],
-                [SHOOTER_FRIC_RIGHT] = &can_instances[SYSTEM_CAN2_INDEX],
-                [SHOOTER_FRIC_UP] = &can_instances[SYSTEM_CAN2_INDEX],
+                [SHOOTER_FRIC_LEFT] = &can_instances[SYSTEM_CAN1_INDEX],
+                [SHOOTER_FRIC_RIGHT] = &can_instances[SYSTEM_CAN1_INDEX],
+                [SHOOTER_FRIC_UP] = &can_instances[SYSTEM_CAN1_INDEX],
             },
         },
         .comm =
@@ -269,11 +288,33 @@ static void Module_StateInit(void)
 }
 
 /*--------------------------------------入口--------------------------------------*/
+/* 拨盘模块参数：底层电机对象由 Motor_Init 创建，这里只绑定模块总线和控制参数。 */
+#define STIR_MODULE_CAN_INDEX       SYSTEM_CAN3_INDEX
+#define STIR_MODULE_PMAX_RAD        106.76f
+static void Module_StirInit(void)
+{
+    CanInstance_t *can = &can_instances[STIR_MODULE_CAN_INDEX];
+    const StirConfig_t config = {
+        .motor = &stirMotor.base, .can = can,
+        .pocket_count = 6U, .preset_deg = 35.0f, .arrive_deg = 5.0f,
+        .max_position_rad = STIR_MODULE_PMAX_RAD, .speed_rad_s = 5.0f,
+        .reverse_deg = 20.0f, .reverse_ticks = 500U / TASK_SHOOTER_PERIOD_MS,
+        .output_enable = STIR_OUTPUT_ENABLE,
+        .block = {
+            .speed_max_dps = MOTOR_RAD_TO_DEG, .torque_min_nm = 8.0f,
+            .count_up = 10U * TASK_SHOOTER_PERIOD_MS,
+            .count_down = TASK_SHOOTER_PERIOD_MS, .count_limit = 500U,
+        },
+    };
+    Stir_Init(&stirInstance, &config);
+}
+
 void Module_Init(void)
 {
     Module_MonitorInit();
     Module_InsInit();
     Module_GimbalInit();
     Module_ShooterInit();
+    Module_StirInit();
     Module_StateInit();
 }

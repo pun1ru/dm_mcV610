@@ -1,12 +1,7 @@
-#include "task_init.h"
+#include "system_init.h"
 
 #include "FreeRTOS.h"
-#include "base_init.h"
 #include "bsp_buzzer.h"
-#include "comm_init.h"
-#include "ipc_init.h"
-#include "module_init.h"
-#include "motor_init.h"
 #include "system_define.h"
 #include "system_instance.h"
 #include "system_task.h"
@@ -23,8 +18,8 @@ static void Board_TaskCreate(void)
 {
     xTaskCreate(MonitorTask, "MonitorTask", TASK_MONITOR_STACK_SIZE, NULL,
                 TASK_MONITOR_PRIORITY, &MonitorTaskHandle);
-    xTaskCreate(TransmitTask, "TransmitTask", TASK_TRANSMIT_STACK_SIZE, NULL,
-                TASK_TRANSMIT_PRIORITY, &TransmitTaskHandle);
+    xTaskCreate(CanTransmitTask, "CanTransmitTask", TASK_CAN_TRANSMIT_STACK_SIZE, NULL,
+                TASK_CAN_TRANSMIT_PRIORITY, &CanTransmitTaskHandle);
     xTaskCreate(UartTransmitTask, "UartTransmitTask", TASK_UART_TRANSMIT_STACK_SIZE, NULL,
                 TASK_UART_TRANSMIT_PRIORITY, &UartTransmitTaskHandle);
     xTaskCreate(INS_Task, "INSTask", TASK_INS_STACK_SIZE, NULL,

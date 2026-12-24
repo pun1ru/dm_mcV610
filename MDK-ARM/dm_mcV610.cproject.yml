@@ -10,11 +10,15 @@ project:
         fpu: dp
       add-path:
         - ../Core/Inc
-        - ../LibSE/BSP/CAN
-        - ../LibSE/BSP/SPI
-        - ../LibSE/BSP/PWM
-        - ../LibSE/BSP/UART
-        - ../LibSE/BSP/DWT
+        - ../LibSE/BSP
+        - ../LibSE/BSP/STM32H7/GPIO
+        - ../LibSE/Algorithm/Key
+        - ../LibSE/Drivers/RC
+        - ../LibSE/BSP/STM32H7/CAN
+        - ../LibSE/BSP/STM32H7/SPI
+        - ../LibSE/BSP/STM32H7/PWM
+        - ../LibSE/BSP/STM32H7/UART
+        - ../LibSE/BSP/STM32H7/Timer
         - ../LibSE/Drivers/Buzzer
         - ../LibSE/Drivers/WS2812
         - ../LibSE/Drivers/Bmi088
@@ -32,7 +36,7 @@ project:
         - ../LibSE/Algorithm/Process/kalman_filter
         - ../LibSE/Algorithm/Process/ekf
         - ../LibSE/Algorithm/INS/Madgwick
-        - ../LibSE/Algorithm/Kinematics
+        - ../LibSE/Algorithm/Kinematics/Arm
         - ../LibSE/Module/INS
         - ../LibSE/Module/Gimbal
         - ../LibSE/Module/Debug
@@ -40,7 +44,8 @@ project:
         - ../LibSE/Module/Stir
         - ../LibSE/Module/Monitor
         - ../LibSE/minimal_state
-        - ../App
+        - ../App/Init
+        - ../App/System
         - ../Drivers/STM32H7xx_HAL_Driver/Inc
         - ../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy
         - ../Drivers/CMSIS/Device/ST/STM32H7xx/Include
@@ -107,8 +112,8 @@ project:
         - file: ../LibSE/Algorithm/Control/PID/pid.h
         - file: ../LibSE/Algorithm/INS/Madgwick/Madgwick.c
         - file: ../LibSE/Algorithm/INS/Madgwick/Madgwick.h
-        - file: ../LibSE/Algorithm/Kinematics/dh.c
-        - file: ../LibSE/Algorithm/Kinematics/dh.h
+        - file: ../LibSE/Algorithm/Kinematics/Arm/dh.c
+        - file: ../LibSE/Algorithm/Kinematics/Arm/dh.h
         - file: ../LibSE/Algorithm/Math/algorism.c
         - file: ../LibSE/Algorithm/Math/algorism.h
         - file: ../LibSE/Algorithm/Math/arm_matrix.h
@@ -118,24 +123,25 @@ project:
         - file: ../LibSE/Algorithm/Process/kalman_filter/kalman_filter.h
     - group: LibSE/BSP
       files:
-        - file: ../LibSE/BSP/CAN/CAN_driver.c
-        - file: ../LibSE/BSP/CAN/CAN_driver.h
-        - file: ../LibSE/BSP/DWT/bsp_dwt.c
-        - file: ../LibSE/BSP/DWT/bsp_dwt.h
-        - file: ../LibSE/BSP/PWM/bsp_pwm.c
-        - file: ../LibSE/BSP/PWM/bsp_pwm.h
-        - file: ../LibSE/BSP/SPI/bsp_spi.h
-        - file: ../LibSE/BSP/UART/uart_driver.c
-        - file: ../LibSE/BSP/UART/uart_driver.h
-        - file: ../LibSE/BSP/UART/vofa_justfloat.c
-        - file: ../LibSE/BSP/UART/vofa_justfloat.h
-        - file: ../LibSE/BSP/UART/vofa_uart.c
-        - file: ../LibSE/BSP/UART/vofa_uart.h
+        - file: ../LibSE/BSP/STM32H7/CAN/CAN_driver.c
+        - file: ../LibSE/BSP/STM32H7/CAN/CAN_driver.h
+        - file: ../LibSE/BSP/STM32H7/Timer/bsp_timer.c
+        - file: ../LibSE/BSP/STM32H7/Timer/bsp_timer.h
+        - file: ../LibSE/BSP/STM32H7/PWM/bsp_pwm.c
+        - file: ../LibSE/BSP/STM32H7/PWM/bsp_pwm.h
+        - file: ../LibSE/BSP/STM32H7/SPI/bsp_spi.h
+        - file: ../LibSE/BSP/STM32H7/UART/uart_driver.c
+        - file: ../LibSE/BSP/STM32H7/UART/uart_driver.h
+        - file: ../LibSE/BSP/STM32H7/UART/vofa_justfloat.c
+        - file: ../LibSE/BSP/STM32H7/UART/vofa_justfloat.h
+        - file: ../LibSE/BSP/STM32H7/UART/vofa_uart.c
+        - file: ../LibSE/BSP/STM32H7/UART/vofa_uart.h
     - group: LibSE/Drivers
       files:
         - file: ../LibSE/Drivers/Bmi088/bmi088_driver.c
         - file: ../LibSE/Drivers/Bmi088/bmi088_middleware.c
         - file: ../LibSE/Drivers/Bmi088/imu_temp_ctrl.c
+        - file: ../LibSE/Drivers/Bmi088/imu_temp_ctrl.h
         - file: ../LibSE/Drivers/Bmi088/bmi088_driver.h
         - file: ../LibSE/Drivers/Bmi088/bmi088_middleware.h
         - file: ../LibSE/Drivers/Bmi088/bmi088_reg.h
@@ -187,23 +193,24 @@ project:
         - file: ../LibSE/minimal_state/gimbal_ammo_state.h
     - group: App/System
       files:
-        - file: ../App/system_define.h
-        - file: ../App/system_instance.h
-        - file: ../App/system_instance.c
-        - file: ../App/system_task.h
-        - file: ../App/system_task.c
-        - file: ../App/task_init.h
-        - file: ../App/task_init.c
-        - file: ../App/base_init.h
-        - file: ../App/base_init.c
-        - file: ../App/ipc_init.h
-        - file: ../App/ipc_init.c
-        - file: ../App/comm_init.h
-        - file: ../App/comm_init.c
-        - file: ../App/motor_init.h
-        - file: ../App/motor_init.c
-        - file: ../App/module_init.h
-        - file: ../App/module_init.c
+        - file: ../App/System/system_define.h
+        - file: ../App/System/system_instance.h
+        - file: ../App/System/system_instance.c
+        - file: ../App/System/system_task.h
+        - file: ../App/System/system_task.c
+        - file: ../App/System/system_comm.h
+        - file: ../App/System/system_comm.c
+        - file: ../App/System/system_monitor.h
+        - file: ../App/System/system_monitor.c
+    - group: App/Init
+      files:
+        - file: ../App/Init/system_init.h
+        - file: ../App/Init/task_init.c
+        - file: ../App/Init/base_init.c
+        - file: ../App/Init/ipc_init.c
+        - file: ../App/Init/comm_init.c
+        - file: ../App/Init/motor_init.c
+        - file: ../App/Init/module_init.c
     - group: Application/User/Core
       misc:
         - C-CPP:

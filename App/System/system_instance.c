@@ -17,8 +17,8 @@ QueueHandle_t shooterCmdQueue;
 QueueHandle_t debugMsgQueue;
 
 /*--------------------------------------motor实例--------------------------------------*/
-DMMotor_t gimbalYawMotor;
-LKMotor_t gimbalPitchMotor;
+DMMotor_t gimbalPitchMotor;
+DMMotor_t stirMotor;
 RMMotorGroup_t shooterFricGroup;
 RMMotor_t shooterFricMotor[SHOOTER_FRIC_COUNT];
 
@@ -27,6 +27,7 @@ Monitor_t systemMonitor;
 INS_t board_ins;
 Gimbal_t gimbalInstance;
 Shooter_t shooterInstance;
+Stir_t stirInstance;
 GimbalAmmoState_t gimbalAmmoState;
 
 /*--------------------------------------task 实例--------------------------------------*/
@@ -34,7 +35,7 @@ GimbalAmmoState_t gimbalAmmoState;
 MonitorHeartbeat_t systemTaskHeartbeat[SYSTEM_TASK_COUNT];
 
 TaskHandle_t MonitorTaskHandle;
-TaskHandle_t TransmitTaskHandle;
+TaskHandle_t CanTransmitTaskHandle;
 TaskHandle_t UartTransmitTaskHandle;
 TaskHandle_t INSTaskHandle;
 TaskHandle_t GimbalTaskHandle;

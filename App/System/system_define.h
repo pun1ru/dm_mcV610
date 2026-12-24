@@ -3,13 +3,23 @@
 
 #include <stdint.h>
 
+/* 拨盘无裁判系统调试开关：1 时忽略裁判系统的机器人状态/热量/帧超时限制，
+ * 只保留摩擦轮转速检查；正式比赛或接裁判系统时改回 0U。 */
+#define STIR_NO_REFEREE_DEBUG       1U
+
+/* CAN3 固定为经典 CAN 并接拨盘；FD 测试帧保持关闭。 */
+#define CAN3_TEST_ENABLE            0U
+#define CAN3_TEST_ID                0x321U
+#define CAN3_TEST_PERIOD_MS         100U
+
+
 #define SYSTEM_CPU_FREQUENCY_MHZ      480U
 #define TASK_MONITOR_PERIOD_MS        100U
 #define TASK_MONITOR_LOOP_PERIOD_MS   2U
 #define TASK_CAN_MONITOR_PERIOD_MS    6U
 //任务创建定义
 //任务周期
-#define TASK_TRANSMIT_PERIOD_MS       1U
+#define TASK_CAN_TRANSMIT_PERIOD_MS       1U
 #define TASK_UART_TRANSMIT_PERIOD_MS  2U
 #define TASK_INS_PERIOD_MS            2U
 #define TASK_GIMBAL_PERIOD_MS         2U
@@ -18,7 +28,7 @@
 //任务的栈空间
 #define TASK_MONITOR_STACK_SIZE       512U
 #define TASK_INIT_STACK_SIZE          512U
-#define TASK_TRANSMIT_STACK_SIZE      512U
+#define TASK_CAN_TRANSMIT_STACK_SIZE      512U
 #define TASK_UART_TRANSMIT_STACK_SIZE 256U
 #define TASK_INS_STACK_SIZE           512U
 #define TASK_GIMBAL_STACK_SIZE        384U
@@ -31,7 +41,7 @@
 #define TASK_SHOOTER_PRIORITY         3U
 #define TASK_STATE_PRIORITY           3U
 #define TASK_INS_PRIORITY             4U
-#define TASK_TRANSMIT_PRIORITY        5U
+#define TASK_CAN_TRANSMIT_PRIORITY        5U
 /* UART 发送是调试输出，优先级放在控制任务之下，不挤占控制 */
 #define TASK_UART_TRANSMIT_PRIORITY   2U
 
@@ -53,7 +63,6 @@
 /* 遥控器超过这个时间没收到数据按离线处理 */
 
 //有点杂
-#define SYSTEM_GIMBAL_FORCE_ZERO_OUTPUT   0U
 /* 云台启动后等 INS 完成初始化、电机上电回传反馈再进入控制循环 */
 #define TASK_GIMBAL_STARTUP_DELAY_MS  400U
 //调试用的 宏

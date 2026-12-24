@@ -74,3 +74,13 @@ Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F/portmacro.h
 `SysTick_Handler` 均来自移植后的 `port.o`。
 
 目前已验证编译和链接；调度器启动、系统节拍、任务切换及中断行为仍需在目标板上验证。
+
+## CubeMX 重新生成（gimbal）
+
+用 CubeMX 6.10.0 / STM32Cube FW_H7 V1.11.2 打开 `dm_mcV610.ioc`，保留 Keep User Code。
+CAN2 自动重发和 CAN3 FD BRS 位时序以 `.ioc` 为准；CAN3 的 TDC 放在 `FDCAN3_Init 2` 用户区。
+CubeMX 仍会用 RVDS 模板覆盖移植层，USER CODE 选项不保护整份中间件文件。
+
+- Keil：生成后直接 Build。Before Build 调用 `python ../App/FreeRTOS_AC6/restore.py`，需要 PATH 中有 Python 3。
+- CMSIS-Toolbox：不执行 Keil 钩子。在 `MDK-ARM` 下先运行 `python ../App/FreeRTOS_AC6/restore.py`，成功后再运行 `cbuild`。
+- `App/FreeRTOS_AC6/*.in` 是适配版本的备份。只恢复已知的原厂文件；遇到未知版本会停止，不会覆盖。升级固件包或定制移植层时先核对差异，同时维护模板及脚本里的原厂摘要。不要只改 Middlewares 下的文件再生成。

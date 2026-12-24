@@ -1,4 +1,4 @@
-#include "comm_init.h"
+#include "system_init.h"
 
 #include "CAN_driver.h"
 #include "FreeRTOS.h"
@@ -81,35 +81,10 @@ void Comm_Register(void)
 
 void Comm_Start(void)
 {
-    can_bsp_init();
+    BSP_CAN_Start();
     for (uint8_t i = 0U; i < SYSTEM_UART_INSTANCE_COUNT; ++i) {
         UART_StartReceiveEx(&uart_instances[i]);
     }
 }
 
 /*--------------------------------------数据处理--------------------------------------*/
-/* CAN、UART 接收都没有数据处理函数：CAN 中断（CAN_driver.c 的 CANReceive_FromIsr）读空 FIFO 后、
- * UART 中断（uart_driver.c 的 HAL_UARTEx_RxEventCallback）切换缓冲后，直接调绑定的回调 */
-
-/* UART 发送：每个口绑定的发送回调在任务里整理数据并发出，没绑的口跳过 */
-void Comm_ProcessUartTransmit(void)
-{
-    for (uint8_t i = 0U; i < SYSTEM_UART_INSTANCE_COUNT; ++i) {
-        UART_DispatchTx(&uart_instances[i]);
-    }
-}
-
-/* 各模块把 CAN 帧放进发送队列，这里取出来发出去；发送失败由 CAN 驱动自己计数 */
-void Comm_ProcessTransmit(void)
-{
-    CanTxFrame_t frame;
-    QueueSetMemberHandle_t ready = xQueueSelectFromSet(
-        transmit_can_queues, pdMS_TO_TICKS(TASK_TRANSMIT_PERIOD_MS));
-
-    while (ready != NULL) {
-        if (xQueueReceive(ready, &frame, 0U) == pdPASS) {
-            (void)fdcanx_send_data(frame.can, frame.id, frame.data, frame.length);
-        }
-        ready = xQueueSelectFromSet(transmit_can_queues, 0U);
-    }
-}
