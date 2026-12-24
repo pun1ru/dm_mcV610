@@ -12,8 +12,8 @@ Referee_t referee_receiver;
 RC_Remote_t rc_receiver;
 
 /*--------------------------------------ipc 实例--------------------------------------*/
-SemaphoreHandle_t buzzer_alert_sem;
-volatile uint8_t buzzer_alert_on;
+QueueHandle_t armCmdQueue;
+ArmStateMachine_t armState;
 
 /*--------------------------------------motor实例--------------------------------------*/
 LKMotor_t armJ0Motor;
@@ -27,16 +27,15 @@ DMMotor_t armGripperMotor;
 /*--------------------------------------module实例--------------------------------------*/
 Monitor_t systemMonitor;
 Arm_t armInstance;
+B2B_t b2bInstance;
 Host_t hostInstance;
 
 /*--------------------------------------task 实例--------------------------------------*/
 /* 顺序与 SystemTaskId_t 一致 */
-MonitorHeartbeat_t can_tx_heartbeat;
-MonitorHeartbeat_t uart_tx_heartbeat;
-MonitorHeartbeat_t arm_heartbeat;
+MonitorHeartbeat_t systemTaskHeartbeat[SYSTEM_TASK_COUNT];
 
 TaskHandle_t MonitorTaskHandle;
 TaskHandle_t CanTransmitTaskHandle;
 TaskHandle_t UartTransmitTaskHandle;
 TaskHandle_t ArmTaskHandle;
-TaskHandle_t MusicTaskHandle;
+TaskHandle_t StateTaskHandle;

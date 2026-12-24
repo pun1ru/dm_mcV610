@@ -4,6 +4,7 @@
 #include "CAN_driver.h"
 #include "DMMotor.h"
 #include "arm.h"
+#include "b2b.h"
 #include "host.h"
 #include "LKMotor.h"
 #include "RSMotor.h"
@@ -12,12 +13,12 @@
 #include "queue.h"
 #include "referee.h"
 #include "remote_control.h"
-#include "semphr.h"
+#include "arm_state.h"
 #include "task.h"
 #include "uart_driver.h"
 
 /* 实例按层分段，从底到顶：通信 -> ipc -> 电机 -> 模块 -> task
- * 各层的创建与绑定在同目录的 comm_init、ipc_init、motor_init、module_init、task_init */
+ * 各层的创建与绑定在 App/Init 下的 comm_init、ipc_init、motor_init、module_init、task_init */
 
 /*--------------------------------------通信实例--------------------------------------*/
 #define SYSTEM_CAN_INSTANCE_COUNT     3U
@@ -48,9 +49,9 @@ extern Referee_t referee_receiver;
 extern RC_Remote_t rc_receiver;
 
 /*--------------------------------------ipc 实例--------------------------------------*/
-/* 告警音：MonitorTask 状态变化时写 buzzer_alert_on 并释放信号量，MusicTask 取到后开关蜂鸣器 */
-extern SemaphoreHandle_t buzzer_alert_sem;
-extern volatile uint8_t buzzer_alert_on;
+extern QueueHandle_t armCmdQueue;
+extern const bool armDualBoard;
+extern ArmStateMachine_t armState;
 
 /*--------------------------------------电机实例--------------------------------------*/
 /* 六轴臂 J0~J5：J0~J2 在 CAN2，J3~J5 和夹爪在 CAN1 */
@@ -65,6 +66,7 @@ extern DMMotor_t armGripperMotor; /* TCP 夹爪，DM-J4310 */
 /*--------------------------------------模块实例--------------------------------------*/
 extern Monitor_t systemMonitor;
 extern Arm_t armInstance;
+extern B2B_t b2bInstance;
 extern Host_t hostInstance;
 
 /*--------------------------------------task 实例--------------------------------------*/
@@ -74,17 +76,16 @@ typedef enum {
     SYSTEM_TASK_CAN_TRANSMIT = 0U,
     SYSTEM_TASK_UART_TRANSMIT,
     SYSTEM_TASK_ARM,
+    SYSTEM_TASK_STATE,
     SYSTEM_TASK_COUNT
 } SystemTaskId_t;
 
-extern MonitorHeartbeat_t can_tx_heartbeat;
-extern MonitorHeartbeat_t uart_tx_heartbeat;
-extern MonitorHeartbeat_t arm_heartbeat;
+extern MonitorHeartbeat_t systemTaskHeartbeat[SYSTEM_TASK_COUNT];
 
 extern TaskHandle_t MonitorTaskHandle;
 extern TaskHandle_t CanTransmitTaskHandle;
 extern TaskHandle_t UartTransmitTaskHandle;
 extern TaskHandle_t ArmTaskHandle;
-extern TaskHandle_t MusicTaskHandle;
+extern TaskHandle_t StateTaskHandle;
 
 #endif

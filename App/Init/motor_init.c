@@ -1,5 +1,4 @@
-#include "motor_init.h"
-
+#include "system_init.h"
 #include "Motor.h"
 #include "system_instance.h"
 //宏定义，电机绑定的can总线，电机型号，电机ID，电机反馈ID，电机零点，电机方向，控制模式

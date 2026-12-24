@@ -1,39 +1,40 @@
-#include "module_init.h"
-
+#include "system_init.h"
+#include "system_monitor.h"
 #include "system_define.h"
 #include "system_instance.h"
 
+/* 整机接线模式：单板由本地 DT7 控制；双板仅由 CAN3 底盘控制，断链保护。 */
+#define ARM_BOARD_SINGLE  1U
+#define ARM_BOARD_DUAL    2U
+#define ARM_BOARD_MODE    ARM_BOARD_SINGLE
+
+#if ARM_BOARD_MODE != ARM_BOARD_SINGLE && ARM_BOARD_MODE != ARM_BOARD_DUAL
+#error "Invalid ARM_BOARD_MODE"
+#endif
+const bool armDualBoard = (ARM_BOARD_MODE == ARM_BOARD_DUAL);
+
 //每个模块的配置按外设、通信、电机、状态、参数五层写,没有就不写
 /*--------------------------------------监控--------------------------------------*/
+//宏参数不能叫 period_ms，会和成员名 .period_ms 一起被替换
+#define MONITOR_TASK_ENTRY(id, task_name, handle, period, timeout)       \
+    [id] =                                                      \
+    {                                                           \
+        .name = (task_name),                                    \
+        .task_handle = &(handle),                               \
+        .period_ms = (period),                                  \
+        .timeout_ms = (timeout),                                \
+        .on_event = SystemMonitor_OnTaskEvent,                  \
+        .context = NULL,                                        \
+        .heartbeat = &systemTaskHeartbeat[id],                  \
+    }
+
+/* 必须是 static：Monitor 只保存这个表的指针，不拷贝内容 */
 static const MonitorTaskConfig_t monitorTasks[SYSTEM_TASK_COUNT] =
 {
-    [SYSTEM_TASK_CAN_TRANSMIT] = {
-        .name = "CAN TX",
-        .task_handle = &CanTransmitTaskHandle,
-        .period_ms = TASK_CAN_TRANSMIT_PERIOD_MS,
-        .timeout_ms = MONITOR_CAN_TX_TIMEOUT_MS,
-        .on_event = NULL,
-        .context = NULL,
-        .heartbeat = &can_tx_heartbeat,
-    },
-    [SYSTEM_TASK_UART_TRANSMIT] = {
-        .name = "UART TX",
-        .task_handle = &UartTransmitTaskHandle,
-        .period_ms = TASK_UART_TRANSMIT_PERIOD_MS,
-        .timeout_ms = MONITOR_UART_TX_TIMEOUT_MS,
-        .on_event = NULL,
-        .context = NULL,
-        .heartbeat = &uart_tx_heartbeat,
-    },
-    [SYSTEM_TASK_ARM] = {
-        .name = "Arm",
-        .task_handle = &ArmTaskHandle,
-        .period_ms = TASK_ARM_PERIOD_MS,
-        .timeout_ms = MONITOR_ARM_TIMEOUT_MS,
-        .on_event = NULL,
-        .context = NULL,
-        .heartbeat = &arm_heartbeat,
-    },
+    MONITOR_TASK_ENTRY(SYSTEM_TASK_CAN_TRANSMIT, "can_tx", CanTransmitTaskHandle, TASK_CAN_TRANSMIT_PERIOD_MS, MONITOR_CAN_TX_TIMEOUT_MS),
+    MONITOR_TASK_ENTRY(SYSTEM_TASK_UART_TRANSMIT, "uart_tx", UartTransmitTaskHandle, TASK_UART_TRANSMIT_PERIOD_MS, MONITOR_UART_TX_TIMEOUT_MS),
+    MONITOR_TASK_ENTRY(SYSTEM_TASK_ARM, "arm", ArmTaskHandle, TASK_ARM_PERIOD_MS, MONITOR_ARM_TIMEOUT_MS),
+    MONITOR_TASK_ENTRY(SYSTEM_TASK_STATE, "state", StateTaskHandle, TASK_STATE_PERIOD_MS, MONITOR_STATE_TIMEOUT_MS),
 };
 
 static void Module_MonitorInit(void)
@@ -48,7 +49,8 @@ static void Module_MonitorInit(void)
             .tasks = monitorTasks,
         },
     };
-    configASSERT(Monitor_Init(&systemMonitor, &config) == pdPASS);
+    const BaseType_t ok = Monitor_Init(&systemMonitor, &config);
+    configASSERT(ok == pdPASS);
 }
 
 /*--------------------------------------六轴臂--------------------------------------*/
@@ -161,40 +163,31 @@ static void Module_MonitorInit(void)
 #define ARM_GRIPPER_HOLD_TORQUE_NM    0.5f      //抓取成功后保持的正力矩
 #define ARM_GRIPPER_RELEASE_TORQUE_NM 0.3f      //松开输出 -该值
 #define ARM_GRIPPER_STALL_SPEED_DPS   3.0f     //堵转速度阈值 deg/s，|omega| 小于它算堵转
-#define ARM_GRIPPER_RANGE_MIN_DEG     -45.0f     //合适到位区间下限，夹爪电机多圈角 deg
-#define ARM_GRIPPER_RANGE_MAX_DEG     -0.0f     //合适到位区间上限
+#define ARM_GRIPPER_RANGE_MIN_DEG     -180.0f     //合适到位区间下限，夹爪电机多圈角 deg
+#define ARM_GRIPPER_RANGE_MAX_DEG     180.0f     //合适到位区间上限
 #define ARM_GRIPPER_STALL_TIME_S      0.5f      //区间内堵转持续多久判定抓取成功；成功后条件丢失持续多久判定脱落
 #define ARM_GRIPPER_GRASP_TIMEOUT_S   1.0f      //抓取中超时未成功回松开
 
 //ARM_FORCE_TEST（力矩测试）：摇杆超过阈值时 TCP 系 X / Y / Z 轴各输出 ±该值，三轴共用，单位 N*m
 #define ARM_FORCE_TEST_TORQUE_CFG_NM  1.0f
 
-/* ARM_AUTO3 圆周：转轴 = 进入时 TCP 的 X，圆心在进入时 TCP 的 Z 方向上，距 TCP 一个半径 */
-#define ARM_AUTO3_RADIUS_M            0.13f   //杆半径（TCP 到杆轴线的距离）
-#define ARM_AUTO3_AXIS_SIDE           1.0f    //+1：圆心在 TCP 的 +Z 侧；-1：-Z 侧
+/* 固定圆：旧版实际 X 偏移为 100 - 169 - 75 = -144 mm，未使用旧 130 mm 宏。 */
+#define ARM_AUTO3_RADIUS_M            0.144f      //圆心沿翻转后的 -X
 #define ARM_AUTO3_RATE_DPS            20.0f   //CH1 满杆时绕杆角速度
 #define ARM_AUTO3_MAX_POS_ERR_M       0.02f   //位置误差超过该值时暂停推进圆周角
 
-/* ARM_AUTO2：圆心在进入时 TCP 系 XZ 平面内，转轴 = 进入时 TCP_X；进入时的 TCP -Z 刷新为 AUTO3 的转轴 */
-#define ARM_AUTO2_CENTER_X_M          (-0.169f)   //圆心在 TCP 系 X（米）
-#define ARM_AUTO2_CENTER_Z_M          0.108f   //圆心在 TCP 系 Z（米）
+/* AUTO2：入口 TCP 到圆心在正交化后的核心 XZ 平面内，半径 180 mm。 */
+#define ARM_AUTO2_CENTER_X_M          (-0.144f)
+#define ARM_AUTO2_CENTER_Z_M          0.108f
 #define ARM_AUTO2_RATE_DPS            20.0f       //CH1 满杆时圆周角速度
 #define ARM_AUTO2_MAX_POS_ERR_M       0.02f       //位置误差超过该值时暂停推进圆周角
 
 /* ARM_AUTO1：科技核心初始对准 + 沿科技核心 z 轴直线探测参数 */
-#define ARM_AUTO1_R0_M                0.075f      //入口抓取距离初始值
-#define ARM_AUTO1_RATE_MPS            0.02f       //CH1 满杆时沿 core_z 正方向的指令线速度
-#define ARM_AUTO1_THETA_Q             1e-6f       //角度过程噪声方差（每周期）
-#define ARM_AUTO1_THETA_R0            2e-3f       //角度观测噪声方差
+#define ARM_AUTO1_RATE_MPS            0.03f       //CH1 满杆时沿 core_z 正方向的指令线速度
+#define ARM_AUTO1_SAMPLE_STEP_M       0.001f      //反馈 TCP 离入口距离每增加 1 mm 采样一次
 #define ARM_AUTO1_MIN_TRAVEL_M        0.003f      //位移小于该值时方向观测不可靠，跳过本周期更新
-#define ARM_AUTO1_ORIGIN_OFFSET_M     0.100f      //科技核心坐标系原点沿 core_x 的偏移
-#define ARM_AUTO1_GRASP_OFFSET_M      0.069f      //O2/O3 圆心相对原点沿 core_x 的偏移
-#define ARM_AUTO1_R_Q                 1e-8f       //r 的过程噪声方差（每周期）
-#define ARM_AUTO1_R_R0                1e-4f       //r 的观测噪声方差
-#define ARM_AUTO1_R_P0                1e-4f       //r 的初始（先验）方差
-#define ARM_AUTO1_R_FIXED             1           //1：r 固定为 ARM_AUTO1_R0_M，不再估计；0：AUTO2/AUTO3 用标量 KF 估计 r
-#define ARM_AUTO1_MAX_POS_ERR_M       0.02f       //位置误差超过该值时暂停继续推进（无法后退）
-#define ARM_AUTO1_FF_FORCE_CFG_N      5.0f        //CH1 推进时沿 core_z 正方向的前馈力（N）
+#define ARM_AUTO1_MAX_POS_ERR_M       0.02f       //仅 IK 内部残差超限暂停，反馈位置误差只监测
+#define ARM_AUTO1_FF_FORCE_CFG_N      12.0f        //CH1 推进时沿 core_z 正方向的前馈力（N）
 
 static const float armGravityPi[ARM_GRAVITY_PI_DIM_OF(ARM_JOINT_NUM)] = {
     0.0f, 0.0f, 0.0f, 0.0f,                                      //link0
@@ -354,7 +347,6 @@ static void Module_ArmInit(void)
             .auto3 =
             {
                 .radius_m = ARM_AUTO3_RADIUS_M,
-                .axis_side = ARM_AUTO3_AXIS_SIDE,
                 .rate_dps = ARM_AUTO3_RATE_DPS,
                 .max_pos_err_m = ARM_AUTO3_MAX_POS_ERR_M,
             },
@@ -367,19 +359,11 @@ static void Module_ArmInit(void)
             },
             .auto1 =
             {
-                .r0_m = ARM_AUTO1_R0_M,
                 .rate_mps = ARM_AUTO1_RATE_MPS,
-                .theta_q = ARM_AUTO1_THETA_Q,
-                .theta_r0 = ARM_AUTO1_THETA_R0,
+                .sample_step_m = ARM_AUTO1_SAMPLE_STEP_M,
                 .min_travel_m = ARM_AUTO1_MIN_TRAVEL_M,
                 .max_pos_err_m = ARM_AUTO1_MAX_POS_ERR_M,
                 .ff_force_n = ARM_AUTO1_FF_FORCE_CFG_N,
-                .origin_offset_m = ARM_AUTO1_ORIGIN_OFFSET_M,
-                .grasp_offset_m = ARM_AUTO1_GRASP_OFFSET_M,
-                .r_q = ARM_AUTO1_R_Q,
-                .r_r0 = ARM_AUTO1_R_R0,
-                .r_p0 = ARM_AUTO1_R_P0,
-                .r_fixed = ARM_AUTO1_R_FIXED,
             },
             .gravity =
             {
@@ -447,9 +431,30 @@ static void Module_HostInit(void)
 }
 
 /*--------------------------------------入口--------------------------------------*/
+static void Module_B2BInit(void)
+{
+    const B2BConfig_t config = {
+        .can = &can_instances[SYSTEM_CAN3_INDEX],
+        .role = B2B_ROLE_ARM,
+        .param = B2B_ParamDefault(),
+    };
+    const bool bound = B2B_Init(&b2bInstance, &config);
+    configASSERT(bound);
+}
+
 void Module_Init(void)
 {
     Module_MonitorInit();
     Module_ArmInit();
+    if (armDualBoard) Module_B2BInit();
     Module_HostInit();
+    const ArmStateConfig_t state = {
+        .remote = &rc_receiver,
+        .link = armDualBoard ? &b2bInstance : NULL,
+        .queue = armCmdQueue,
+        .cmd_timeout_ms = ARM_CMD_TIMEOUT_MS,
+        .pair_window_ms = ARM_B2B_PAIR_WINDOW_MS,
+        .target_timeout_ms = ARM_B2B_TARGET_TIMEOUT_MS,
+    };
+    ArmState_Init(&armState, &state);
 }
