@@ -1,5 +1,5 @@
-/* Host-only: -DROBOT_HOST_TEST; link robot.c, robot_state.c, robot_input.c, robot_mapping.c,
- * key.c, robot_sm.c and qep_hsm.c. */
+/* Host-only: -DROBOT_HOST_TEST; link robot.c, robot_adapter.c, robot_state.c, robot_input.c,
+ * robot_mapping.c, key.c, robot_sm.c and qep_hsm.c. */
 #include "robot.h"
 #include "robot_input.h"
 #include "robot_adapter.h"

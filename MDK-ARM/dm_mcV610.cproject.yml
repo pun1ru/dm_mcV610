@@ -49,6 +49,7 @@ project:
         - ../LibSE/Module/Shooter
         - ../LibSE/Module/Stir
         - ../LibSE/Module/Monitor
+        - ../LibSE/Module/B2B
         - ../LibSE/minimal_state
         - ../App
         - ../Drivers/STM32H7xx_HAL_Driver/Inc
@@ -224,6 +225,8 @@ project:
         - file: ../LibSE/Module/INS/ins.h
         - file: ../LibSE/Module/Monitor/monitor.c
         - file: ../LibSE/Module/Monitor/monitor.h
+        - file: ../LibSE/Module/B2B/b2b.c
+        - file: ../LibSE/Module/B2B/b2b.h
         - file: ../LibSE/Module/Shooter/shooter.c
         - file: ../LibSE/Module/Shooter/shooter.h
         - file: ../LibSE/Module/Stir/stir.c

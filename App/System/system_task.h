@@ -7,5 +7,6 @@ void CanTransmitTask(void *argument);
 void UartTransmitTask(void *argument);
 void RobotTask(void *argument);
 void KrabChassisTask(void *argument);
+void INS_Task(void *argument);
 
 #endif

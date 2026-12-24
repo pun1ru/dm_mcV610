@@ -1,9 +1,21 @@
 #include "robot_adapter.h"
+#ifndef ROBOT_HOST_TEST
+#include "system_instance.h"
+#endif
 
 void RobotAdapter_ReadFeedback(RobotFeedback_t *feedback)
 {
-    /* 尚未接入板间反馈。 */
-    feedback->valid = 0U;
+    *feedback = (RobotFeedback_t){0};
+#ifndef ROBOT_HOST_TEST
+    if (!b2bInstance.bound) return;
+    const bool arm = B2B_Online(&b2bInstance, B2B_ROLE_ARM);
+    const bool gimbal = B2B_Online(&b2bInstance, B2B_ROLE_GIMBAL);
+    feedback->arm = arm ? LINK_ONLINE : LINK_OFFLINE;
+    feedback->gimbal = gimbal ? LINK_ONLINE : LINK_OFFLINE;
+    feedback->equipment = arm && gimbal ? EQUIP_UNKNOWN :
+                          arm ? EQUIP_ARM : gimbal ? EQUIP_GIMBAL : EQUIP_NONE;
+    feedback->valid = !(arm && gimbal);
+#endif
 }
 
 #define FOLLOW_MAX_SPEED_MPS  1.0f

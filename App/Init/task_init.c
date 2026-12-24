@@ -27,6 +27,9 @@ static void Board_TaskCreate(void)
     const BaseType_t created = xTaskCreate(KrabChassisTask, "KrabChassisTask", TASK_KRAB_STACK_SIZE,
                                           NULL, TASK_KRAB_PRIORITY, &KrabChassisTaskHandle);
     configASSERT(created == pdPASS);
+    const BaseType_t ins_created = xTaskCreate(INS_Task, "INSTask", TASK_INS_STACK_SIZE,
+                                               NULL, TASK_INS_PRIORITY, &INSTaskHandle);
+    configASSERT(ins_created == pdPASS);
 }
 
 /*--------------------------------------入口--------------------------------------*/

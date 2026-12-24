@@ -1,7 +1,8 @@
 #include "system_task.h"
-#include "robot_adapter.h"
 
 #include "FreeRTOS.h"
+#include "bsp_timer.h"
+#include <math.h>
 #include "WS2812.h"
 #include "system_comm.h"
 #include "system_monitor.h"
@@ -52,10 +53,7 @@ void MonitorTask(void *argument)
     }
 }
 
-// RobotTask 发布底盘指令，底盘任务独占 Krab 实例；遥控掉线或请求过期时保护。
-static TickType_t krab_request_tick;
-static KrabInput_t krab_request;
-
+// RobotTask 把 Robot_Run 产出的指令投递到队列，底盘任务独占 Krab 实例；指令过期时保护。
 void RobotTask(void *argument)
 {
     TickType_t last_wake;
@@ -66,19 +64,16 @@ void RobotTask(void *argument)
     for (;;)
     {
         Monitor_CycleBegin(robot_heartbeat);
+        B2B_Update(&b2bInstance, BSP_Timer_GetTickMs());
         Robot_Run(&robotInstance);
-        const KrabInput_t request = RobotAdapter_ChassisInput(&robotInstance);
-        taskENTER_CRITICAL();
-        krab_request = request;
-        krab_request_tick = xTaskGetTickCount();
-        taskEXIT_CRITICAL();
+        Robot_Publish(&robotInstance);
+        B2B_Transmit(&b2bInstance, BSP_Timer_GetTickMs());
         Monitor_CycleEnd(robot_heartbeat);
         Monitor_Heartbeat(robot_heartbeat);
         vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(TASK_ROBOT_PERIOD_MS));
     }
 }
 
-/* Hero 的 IMU -> Estimate -> Control 链由 2 ms 节拍驱动，这里独立定周期。 */
 void KrabChassisTask(void *argument)
 {
     (void)argument;
@@ -87,13 +82,6 @@ void KrabChassisTask(void *argument)
     for (;;)
     {
         Monitor_CycleBegin(krab_heartbeat);
-        taskENTER_CRITICAL();
-        KrabInput_t input = krab_request;
-        const TickType_t age = xTaskGetTickCount() - krab_request_tick;
-        taskEXIT_CRITICAL();
-        if (age > pdMS_TO_TICKS(5U * TASK_ROBOT_PERIOD_MS))
-            input = (KrabInput_t){.state = KRAB_PROTECTED};
-        Krab_Input(&krabInstance, &input);
         Krab_Run(&krabInstance);
         Monitor_CycleEnd(krab_heartbeat);
         Monitor_Heartbeat(krab_heartbeat);
@@ -127,5 +115,41 @@ void UartTransmitTask(void *argument)
         Comm_ProcessUartTransmit();
         Monitor_Heartbeat(uart_tx_heartbeat);
         vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(TASK_UART_TRANSMIT_PERIOD_MS));
+    }
+}
+
+void INS_Task(void *argument)
+{
+    (void)argument;
+    /* BMI088 复位含忙等；连接期间让 Robot 和底盘控制优先运行。 */
+    vTaskPrioritySet(NULL, tskIDLE_PRIORITY + 1U);
+    while (!INS_Connect(&board_ins)) {
+        vTaskDelay(pdMS_TO_TICKS(100U));
+    }
+    vTaskPrioritySet(NULL, TASK_INS_PRIORITY);
+    const TickType_t period = pdMS_TO_TICKS(TASK_INS_PERIOD_MS);
+    TickType_t last_wake = xTaskGetTickCount();
+    uint32_t last_cycle = BSP_Timer_GetCycle();
+    for (;;) {
+        vTaskDelayUntil(&last_wake, period);
+        if ((TickType_t)(xTaskGetTickCount() - last_wake) >= period)
+            last_wake = xTaskGetTickCount();
+
+        Monitor_CycleBegin(ins_heartbeat);
+        const uint32_t previous = board_ins.update_count;
+        INS_Run(&board_ins, BSP_Timer_GetDeltaT(&last_cycle));
+        const MadgwickAHRS_t *a = &board_ins.attitude;
+        if (previous != board_ins.update_count && isfinite(a->Roll) &&
+            isfinite(a->Pitch) && isfinite(a->Yaw)) {
+            const B2BImu_t imu = {
+                .roll_cdeg = B2B_DegToCdeg(a->Roll),
+                .pitch_cdeg = B2B_DegToCdeg(a->Pitch),
+                .yaw_cdeg = B2B_DegToCdeg(a->Yaw),
+                .seq = (uint16_t)board_ins.update_count,
+            };
+            B2B_SendImu(&b2bInstance, &imu);
+        }
+        Monitor_CycleEnd(ins_heartbeat);
+        Monitor_Heartbeat(ins_heartbeat);
     }
 }

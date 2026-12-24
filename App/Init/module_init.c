@@ -4,6 +4,7 @@
 #include "system_define.h"
 #include "system_instance.h"
 
+#include "tim.h"
 #include <stddef.h>
 
 /* Krab 外设挂载，电机注册与模块反馈绑定共用同一总线配置。 */
@@ -12,7 +13,7 @@
 #define KRAB_SUPER_CAP_CAN_INDEX      SYSTEM_CAN3_INDEX
 #define KRAB_SUPER_CAP_RX_ID          0x211U  // 电容板 -> 主控：状态反馈
 #define KRAB_SUPER_CAP_TX_ID          0x200U  // 主控 -> 电容板：功率限制，板端 ROBOT_TYPE=1；2 时改为 0x2FF
-#define KRAB_WHEEL_OUTPUT_ENABLE      0U      // 0：保留解算，组帧发送零电流；1：允许行走电机输出
+#define KRAB_WHEEL_OUTPUT_ENABLE      1U      // 0：保留解算，组帧发送零电流；1：允许行走电机输出
 
 const KrabPeriph_t krabPeriph = {
     .can = &can_instances[KRAB_WHEEL_CAN_INDEX],
@@ -54,6 +55,10 @@ static void Module_KrabInit(void)
 {
     KrabConfig_t config = {
         .periph = krabPeriph,
+        .comm = {
+            .cmd_queue = robotChassisQueue,
+            .cmd_timeout_ms = 5U * TASK_ROBOT_PERIOD_MS,
+        },
         .param = {
             .wheel_output_enabled = (KRAB_WHEEL_OUTPUT_ENABLE == 1U),
             .geometry = {
@@ -93,6 +98,80 @@ static void Module_KrabInit(void)
     configASSERT(initialized);
 }
 
+#define INS_MADGWICK_BETA 0.05f
+
+/* IMU 温控：PID 参数沿用旧 imu_temp_ctrl，目标 50℃，70℃ 超温硬关断（回落到 65℃ 恢复），
+ * 传感器量程按 BMI088 的 -40~125℃ 判断有效；输出脉冲上限沿用旧的 500 */
+#define IMU_TEMP_CTRL_ENABLE          0U        // 确认加热回路后再开启，开启时避免断点暂停
+#define IMU_TEMP_TARGET_C             50.0f
+#define IMU_TEMP_CUTOFF_C             70.0f
+#define IMU_TEMP_CUTOFF_HYST_C        5.0f
+#define IMU_TEMP_SENSOR_MIN_C         (-40.0f)
+#define IMU_TEMP_SENSOR_MAX_C         125.0f
+#define IMU_TEMP_PID_KP               100.0f
+#define IMU_TEMP_PID_KI               50.0f
+#define IMU_TEMP_PID_KD               10.0f
+#define IMU_TEMP_PID_OUTPUT_MAX       500.0f
+#define IMU_TEMP_PID_SUM_MAX          (IMU_TEMP_PID_OUTPUT_MAX / IMU_TEMP_PID_KI)
+
+static void Module_InsInit(void)
+{
+    const INSConfig_t config =
+    {
+        .comm = {.msg_queue = insMsgQueue},
+        .param =
+        {
+            .beta = INS_MADGWICK_BETA,
+            .mount =
+            {
+                { 0.0f, -1.0f,  0.0f},
+                {-1.0f,  0.0f,  0.0f},
+                { 0.0f,  0.0f, -1.0f},
+            },
+        },
+        .temp =
+        {
+            .periph =
+            {
+                .timer = &htim3,
+                .channel = TIM_CHANNEL_4,
+            },
+            .param =
+            {
+                .target_temp_c = IMU_TEMP_TARGET_C,
+                .cutoff_temp_c = IMU_TEMP_CUTOFF_C,
+                .cutoff_hysteresis_c = IMU_TEMP_CUTOFF_HYST_C,
+                .sensor_min_c = IMU_TEMP_SENSOR_MIN_C,
+                .sensor_max_c = IMU_TEMP_SENSOR_MAX_C,
+                .pid =
+                {
+                    .kp = IMU_TEMP_PID_KP,
+                    .ki = IMU_TEMP_PID_KI,
+                    .kd = IMU_TEMP_PID_KD,
+                    .d_alpha = 0.0f,
+                    .sum_error_max = IMU_TEMP_PID_SUM_MAX,
+                    .output_max = IMU_TEMP_PID_OUTPUT_MAX,
+                },
+                .enable = IMU_TEMP_CTRL_ENABLE,
+            },
+        },
+    };
+    INS_Init(&board_ins, &config);
+}
+
+static void Module_B2BInit(void)
+{
+    B2BConfig_t config = {
+        .can = &can_instances[SYSTEM_CAN3_INDEX],
+        .role = B2B_ROLE_CHASSIS,
+        .param = B2B_ParamDefault(),
+    };
+    config.param.imu_ms = TASK_INS_PERIOD_MS;
+    config.param.referee_ms = 100U;
+    const bool initialized = B2B_Init(&b2bInstance, &config);
+    configASSERT(initialized);
+}
+
 static const MonitorTaskConfig_t monitorTasks[] =
 {
     {
@@ -121,6 +200,15 @@ static const MonitorTaskConfig_t monitorTasks[] =
         .on_event = SystemMonitor_OnTaskEvent,
         .context = NULL,
         .heartbeat = &robot_heartbeat,
+    },
+    {
+        .name = "INS",
+        .task_handle = &INSTaskHandle,
+        .period_ms = TASK_INS_PERIOD_MS,
+        .timeout_ms = MONITOR_INS_TIMEOUT_MS,
+        .on_event = SystemMonitor_OnTaskEvent,
+        .context = NULL,
+        .heartbeat = &ins_heartbeat,
     },
     {
         .name = "KrabChassis",
@@ -152,5 +240,7 @@ static void Module_MonitorInit(void)
 void Module_Init(void)
 {
     Module_KrabInit();
+    Module_InsInit();
+    Module_B2BInit();
     Module_MonitorInit();
 }
