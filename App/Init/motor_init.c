@@ -26,24 +26,22 @@
 #define KRAB_BL_ZERO_POINT            0U
 #define KRAB_BL_INVERSE               false
 
-// DM4340 抬腿关节：参考底盘拨码顺序为左前、左后、右后、右前。
+// DM4340 抬腿关节：CAN ID 1～4 依次为右后、右前、左前、左后。
 // MIT 发送使用电机 CAN_ID，反馈使用各自的 MST_ID。
 #define KRAB_JOINT_MODEL              DM_4340
 #define KRAB_JOINT_MODE               MODE_MIT
-#define KRAB_JOINT_ZERO_POINT         32768U  // ±3.1415926 rad 编码中点，未做机械标定
-// 原工程 cfg_Robot.h 的 Lift 索引 + 1，不要套用轮电机的顺序。
-#define KRAB_FL_JOINT_ID              0x01U
-#define KRAB_FL_JOINT_FEEDBACK_ID     0x11U
-#define KRAB_BL_JOINT_ID              0x02U
-#define KRAB_BL_JOINT_FEEDBACK_ID     0x12U
-#define KRAB_BR_JOINT_ID              0x03U
-#define KRAB_BR_JOINT_FEEDBACK_ID     0x13U
-#define KRAB_FR_JOINT_ID              0x04U
-#define KRAB_FR_JOINT_FEEDBACK_ID     0x14U
+#define KRAB_BR_JOINT_ID              0x01U
+#define KRAB_BR_JOINT_FEEDBACK_ID     0x11U
+#define KRAB_FR_JOINT_ID              0x02U
+#define KRAB_FR_JOINT_FEEDBACK_ID     0x12U
+#define KRAB_FL_JOINT_ID              0x03U
+#define KRAB_FL_JOINT_FEEDBACK_ID     0x13U
+#define KRAB_BL_JOINT_ID              0x04U
+#define KRAB_BL_JOINT_FEEDBACK_ID     0x14U
 
 // 四个 DM4340 共用达妙上位机的 PMAX、VMAX、TMAX。
 static const LSB krabJointLsb = {
-    -3.1415926f, 3.1415926f, -10.0f, 10.0f,
+    -3.14159f, 3.14159f, -10.0f, 10.0f,
     0.0f, 500.0f, 0.0f, 5.0f,
     -28.0f, 28.0f,
 };
@@ -54,16 +52,17 @@ static void Motor_KrabJointInit(void)
 {
     static const struct { uint16_t motor_id, feedback_id; } ids[KRAB_WHEEL_COUNT] = {
         [KRAB_FL] = {KRAB_FL_JOINT_ID, KRAB_FL_JOINT_FEEDBACK_ID},
-        [KRAB_FR] = {KRAB_FR_JOINT_ID, KRAB_FR_JOINT_FEEDBACK_ID},
-        [KRAB_BR] = {KRAB_BR_JOINT_ID, KRAB_BR_JOINT_FEEDBACK_ID},
         [KRAB_BL] = {KRAB_BL_JOINT_ID, KRAB_BL_JOINT_FEEDBACK_ID},
+        [KRAB_BR] = {KRAB_BR_JOINT_ID, KRAB_BR_JOINT_FEEDBACK_ID},
+        [KRAB_FR] = {KRAB_FR_JOINT_ID, KRAB_FR_JOINT_FEEDBACK_ID},
     };
     for (unsigned i = 0; i < KRAB_WHEEL_COUNT; ++i) {
         const DMMotorConfig_t joint = {
             .motor_type = KRAB_JOINT_MODEL,
             .motor_id = ids[i].motor_id,
             .feedback_id = ids[i].feedback_id,
-            .zero_point = KRAB_JOINT_ZERO_POINT,
+            .zero_point = krabJointParam[i].zero_point,
+            .inverse = krabJointParam[i].direction < 0,
             .control_mode = KRAB_JOINT_MODE,
             .lsb = krabJointLsb,
         };

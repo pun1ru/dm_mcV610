@@ -18,7 +18,7 @@ void RobotAdapter_ReadFeedback(RobotFeedback_t *feedback)
 #endif
 }
 
-#define FOLLOW_MAX_SPEED_MPS  1.0f
+#define FOLLOW_MAX_SPEED_MPS  2.0f
 #define FOLLOW_MAX_YAW_RADPS  1.0f
 #define FOLLOW_DEADBAND       0.10f
 
@@ -38,18 +38,19 @@ KrabInput_t RobotAdapter_ChassisInput(const Robot_t *robot)
     if (rc->source != REMOTE_DT7 && rc->source != REMOTE_VT13) return cmd;
 
     const QStateHandler state = QASM_GET_STATE_HANDLER(&robot->sm);
-    if (state == Q_STATE_CAST(&RobotModel_Follow)) {
-        // 暂无云台相对角反馈，使用车体系：X 前、Y 左、逆时针为正。
+    if (state == Q_STATE_CAST(&RobotModel_Follow)) cmd.joint_mode = KRAB_JOINT_FOLLOW;
+    else if (state == Q_STATE_CAST(&RobotModel_Stair1)) cmd.joint_mode = KRAB_JOINT_STAIR1;
+    else if (state == Q_STATE_CAST(&RobotModel_Stair2)) cmd.joint_mode = KRAB_JOINT_STAIR2;
+    else if (state == Q_STATE_CAST(&RobotModel_Stair3)) cmd.joint_mode = KRAB_JOINT_STAIR3;
+    else if (state == Q_STATE_CAST(&RobotModel_Revolve)) {
         cmd.state = KRAB_NORMAL;
-        cmd.vx_mps = FollowAxis(rc->ly) * FOLLOW_MAX_SPEED_MPS;
-        cmd.vy_mps = -FollowAxis(rc->lx) * FOLLOW_MAX_SPEED_MPS;
-        cmd.wz_radps = -FollowAxis(rc->rx) * FOLLOW_MAX_YAW_RADPS;
-    } else if (state == Q_STATE_CAST(&RobotModel_Revolve) ||
-               state == Q_STATE_CAST(&RobotModel_Stair1) ||
-               state == Q_STATE_CAST(&RobotModel_Stair2) ||
-               state == Q_STATE_CAST(&RobotModel_Stair3)) {
-        // 保留原使能行为，不沿用 Follow 的速度。
-        cmd.state = KRAB_NORMAL;
-    }
+        return cmd;
+    } else return cmd;
+
+    // 暂无云台相对角反馈，使用车体系：X 前、Y 左、逆时针为正。
+    cmd.state = KRAB_NORMAL;
+    cmd.vx_mps = FollowAxis(rc->ly) * FOLLOW_MAX_SPEED_MPS;
+    cmd.vy_mps = -FollowAxis(rc->lx) * FOLLOW_MAX_SPEED_MPS;
+    cmd.wz_radps = -FollowAxis(rc->rx) * FOLLOW_MAX_YAW_RADPS;
     return cmd;
 }

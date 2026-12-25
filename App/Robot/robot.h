@@ -10,8 +10,10 @@
 /* 决策层每周期产出的模块指令，由 RobotTask 投递到对应模块任务队列 */
 typedef struct {
     KrabInput_t chassis;
-    /* 未接入目标生成时保持无效，不把默认零角当作使能指令。 */
+    /* 反馈有效时才允许使能；接管时锁存实际角。 */
     bool gimbal_valid, arm_valid;
+    uint32_t feedback_ms;
+    RobotStateId_t hold_state;
     float yaw_deg, pitch_deg;
     float joint_deg[7];
 } RobotOutput_t;

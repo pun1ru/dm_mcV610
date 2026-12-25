@@ -9,6 +9,7 @@
 #include "system_define.h"
 #include "system_instance.h"
 #include "task.h"
+#include "semphr.h"
 
 #define TASK_MONITOR_EVALUATE_DIVIDER   (TASK_MONITOR_PERIOD_MS / TASK_MONITOR_LOOP_PERIOD_MS)
 #define TASK_CAN_MONITOR_DIVIDER        (TASK_CAN_MONITOR_PERIOD_MS / TASK_MONITOR_LOOP_PERIOD_MS)
@@ -127,13 +128,14 @@ void INS_Task(void *argument)
         vTaskDelay(pdMS_TO_TICKS(100U));
     }
     vTaskPrioritySet(NULL, TASK_INS_PRIORITY);
-    const TickType_t period = pdMS_TO_TICKS(TASK_INS_PERIOD_MS);
-    TickType_t last_wake = xTaskGetTickCount();
     uint32_t last_cycle = BSP_Timer_GetCycle();
     for (;;) {
-        vTaskDelayUntil(&last_wake, period);
-        if ((TickType_t)(xTaskGetTickCount() - last_wake) >= period)
-            last_wake = xTaskGetTickCount();
+        /* BMI088 的 GYRO_INT 唤醒任务；超时只用于维持监控心跳。 */
+        if (xSemaphoreTake(imuReadySemaphore, pdMS_TO_TICKS(5U)) != pdTRUE) {
+            Monitor_Heartbeat(ins_heartbeat);
+            continue;
+        }
+
 
         Monitor_CycleBegin(ins_heartbeat);
         const uint32_t previous = board_ins.update_count;

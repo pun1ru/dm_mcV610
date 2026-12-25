@@ -40,10 +40,12 @@ extern Referee_t referee_receiver;
 extern RemoteReceiver_t remoteReceiver;
 extern QueueHandle_t robotChassisQueue;
 extern QueueHandle_t insMsgQueue;
+extern SemaphoreHandle_t imuReadySemaphore;
 
 extern RMMotor_t krabWheelMotors[KRAB_WHEEL_COUNT];
 extern DMMotor_t krabJointMotors[KRAB_WHEEL_COUNT];
 extern const KrabPeriph_t krabPeriph; // 定义于 module_init.c，供 Motor_Init 共用
+extern const KrabJointParam_t krabJointParam[KRAB_WHEEL_COUNT];
 extern Krab_t krabInstance;
 extern B2B_t b2bInstance;
 extern INS_t board_ins;

@@ -38,7 +38,7 @@ const KrabPeriph_t krabPeriph = {
 #define KRAB_CURRENT_LIMIT_RAW         16000.0f  // C620 协议值，不是 A
 
 // 电容电压、功率上限及误差阈值为起调值，使用前按实物修改。
-#define KRAB_BASE_POWER_W              50.0f     // 电容掉线时的基础预算 裁判系统功率
+#define KRAB_BASE_POWER_W              70.0f     // 电容掉线时的基础预算 裁判系统功率
 #define KRAB_CAP_TARGET_V              18.0f
 #define KRAB_CAP_KP_W_PER_V            10.0f
 #define KRAB_POWER_MIN_W               15.0f
@@ -51,6 +51,55 @@ const KrabPeriph_t krabPeriph = {
 #define KRAB_ERROR_HIGH_RPM            2000.0f
 #define KRAB_POWER_MODEL               CHASSIS_POWER_M3508_INIT
 
+// 抬腿关节按 CAN ID 编号：J1 右后，J2 右前，J3 左前，J4 左后。
+#define KRAB_ZERO_J1                  59548U
+#define KRAB_ZERO_J2                  45965U
+#define KRAB_ZERO_J3                  15684U
+#define KRAB_ZERO_J4                  31385U
+
+#define KRAB_DIRECTION_J1             1
+#define KRAB_DIRECTION_J2             (-1)
+#define KRAB_DIRECTION_J3             1
+#define KRAB_DIRECTION_J4             (-1)
+
+// 零点与方向修正后的关节角范围 {min_deg, max_deg}。
+#define KRAB_LIMIT_J1                 {0.0f, 280.0f}
+#define KRAB_LIMIT_J2                 {0.0f, 280.0f}
+#define KRAB_LIMIT_J3                 {0.0f, 280.0f}
+#define KRAB_LIMIT_J4                 {0.0f, 280.0f}
+
+// First Follow: logical reverse speed (deg/s), torque (N*m), time (ms).
+#define KRAB_HOME_SPEED_DPS           (-40.0f)
+#define KRAB_HOME_SPEED_GAIN          {0.10f, 0.0f, 0.0f, 0.0f, 0.0f, 4.0f}
+#define KRAB_HOME_STALL_DPS           5.0f
+#define KRAB_HOME_STALL_NM            2.0f  // Must not exceed speed PID output_max.
+#define KRAB_HOME_STALL_MS            350U
+#define KRAB_HOME_TIMEOUT_MS          20000U
+#define KRAB_HOME_RX_TIMEOUT_MS       30U
+
+#define KRAB_FOLLOW_ANGLE_DEG         20.0f
+#define KRAB_STAIR1_FRONT_ANGLE_DEG   190.0f
+#define KRAB_STAIR1_REAR_ANGLE_DEG    260.0f
+#define KRAB_STAIR1_REAR_FF_NM        2.0f
+#define KRAB_STAIR2_FRONT_ANGLE_DEG   120.0f
+#define KRAB_STAIR2_REAR_ANGLE_DEG    20.0f
+#define KRAB_STAIR3_FRONT_ANGLE_DEG   20.0f
+#define KRAB_STAIR3_REAR_ANGLE_DEG    20.0f
+#define KRAB_FOLLOW_RATE_DPS          60.0f
+
+// kp, ki, kd, d_alpha, sum_error_max, output_max (deg -> N*m)
+#define KRAB_GAIN_J1                  {0.9f, 0.0f, 5.0f, 0.0f, 0.0f, 12.0f}
+#define KRAB_GAIN_J2                  {0.9f, 0.0f, 5.0f, 0.0f, 0.0f, 12.0f}
+#define KRAB_GAIN_J3                  {0.9f, 0.0f, 5.0f, 0.0f, 0.0f, 12.0f}
+#define KRAB_GAIN_J4                  {0.9f, 0.0f, 5.0f, 0.0f, 0.0f, 12.0f}
+
+const KrabJointParam_t krabJointParam[KRAB_WHEEL_COUNT] = {
+    [KRAB_BR] = {KRAB_ZERO_J1, KRAB_DIRECTION_J1, KRAB_LIMIT_J1, KRAB_GAIN_J1},
+    [KRAB_FR] = {KRAB_ZERO_J2, KRAB_DIRECTION_J2, KRAB_LIMIT_J2, KRAB_GAIN_J2},
+    [KRAB_FL] = {KRAB_ZERO_J3, KRAB_DIRECTION_J3, KRAB_LIMIT_J3, KRAB_GAIN_J3},
+    [KRAB_BL] = {KRAB_ZERO_J4, KRAB_DIRECTION_J4, KRAB_LIMIT_J4, KRAB_GAIN_J4},
+};
+
 static void Module_KrabInit(void)
 {
     KrabConfig_t config = {
@@ -60,6 +109,21 @@ static void Module_KrabInit(void)
             .cmd_timeout_ms = 5U * TASK_ROBOT_PERIOD_MS,
         },
         .param = {
+            .joint = krabJointParam,
+            .home = {
+                .speed_dps = KRAB_HOME_SPEED_DPS, .gain = KRAB_HOME_SPEED_GAIN,
+                .stall_dps = KRAB_HOME_STALL_DPS,
+                .stall_nm = KRAB_HOME_STALL_NM, .stall_ms = KRAB_HOME_STALL_MS,
+                .timeout_ms = KRAB_HOME_TIMEOUT_MS, .rx_timeout_ms = KRAB_HOME_RX_TIMEOUT_MS,
+            },
+            .stair1_rear_ff_nm = KRAB_STAIR1_REAR_FF_NM,
+            .pose_deg = {
+                [KRAB_JOINT_FOLLOW] = {KRAB_FOLLOW_ANGLE_DEG, KRAB_FOLLOW_ANGLE_DEG},
+                [KRAB_JOINT_STAIR1] = {KRAB_STAIR1_FRONT_ANGLE_DEG, KRAB_STAIR1_REAR_ANGLE_DEG},
+                [KRAB_JOINT_STAIR2] = {KRAB_STAIR2_FRONT_ANGLE_DEG, KRAB_STAIR2_REAR_ANGLE_DEG},
+                [KRAB_JOINT_STAIR3] = {KRAB_STAIR3_FRONT_ANGLE_DEG, KRAB_STAIR3_REAR_ANGLE_DEG},
+            },
+            .follow_rate_dps = KRAB_FOLLOW_RATE_DPS,
             .wheel_output_enabled = (KRAB_WHEEL_OUTPUT_ENABLE == 1U),
             .geometry = {
                 .half_length_m = KRAB_HALF_LENGTH_M,
