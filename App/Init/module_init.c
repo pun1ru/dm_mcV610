@@ -6,7 +6,7 @@
 /* 整机接线模式：单板由本地 DT7 控制；双板仅由 CAN3 底盘控制，断链保护。 */
 #define ARM_BOARD_SINGLE  1U
 #define ARM_BOARD_DUAL    2U
-#define ARM_BOARD_MODE    ARM_BOARD_SINGLE
+#define ARM_BOARD_MODE    ARM_BOARD_DUAL
 
 #if ARM_BOARD_MODE != ARM_BOARD_SINGLE && ARM_BOARD_MODE != ARM_BOARD_DUAL
 #error "Invalid ARM_BOARD_MODE"
@@ -78,7 +78,7 @@ static void Module_MonitorInit(void)
 #define ARM_ZERO_J4                   31785U
 #define ARM_ZERO_J5                   55087U
 //关节 +q 方向相对编码器计数方向的符号：+1 编码器增大，-1 编码器减小。
-//只影响 Arm 层观测角的正负，不改变驱动层力矩/电机的 inverse。
+//只影响 Arm 层观测角的正负，不改变驱动层力矩/电机的 inverse。两个要一起改 pid才对
 #define ARM_DIRECTION_J0              (-1)
 #define ARM_DIRECTION_J1              1
 #define ARM_DIRECTION_J2              (-1)
@@ -86,12 +86,12 @@ static void Module_MonitorInit(void)
 #define ARM_DIRECTION_J4              (-1)
 #define ARM_DIRECTION_J5              (-1)
 
-#define ARM_LIMIT_J0                  {(-360.5f), 360.5f, 30.0f}
-#define ARM_LIMIT_J1                  {(-173.0f), (-80.0f), 30.0f}
-#define ARM_LIMIT_J2                  {(-92.0f), 74.0f, 30.0f}
-#define ARM_LIMIT_J3                  {(-360.0f), 360.0f, 60.0f}
-#define ARM_LIMIT_J4                  {(-90.0f), 90.0f, 60.0f}
-#define ARM_LIMIT_J5                  {(-360.0f), 360.0f, 60.0f}
+#define ARM_LIMIT_J0                  {(-360.5f), 360.5f, 40.0f}
+#define ARM_LIMIT_J1                  {(-173.0f), (-80.0f), 40.0f}
+#define ARM_LIMIT_J2                  {(-92.0f), 74.0f, 40.0f}
+#define ARM_LIMIT_J3                  {(-360.0f), 360.0f, 40.0f}
+#define ARM_LIMIT_J4                  {(-90.0f), 90.0f, 40.0f}
+#define ARM_LIMIT_J5                  {(-360.0f), 360.0f, 40.0f}
 
 //关节 PID 参数，每行：kp, ki, kd, d_alpha, sum_error_max, output_max, total_output_max，单位 deg -> N*m
 //初始全 0：输出恒为 0，使能后也不出力矩，整定后再填
