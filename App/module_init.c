@@ -95,21 +95,26 @@ static void Module_MonitorInit(void)
 //关节工作区间
 #define ARM_LIMIT_J0                  {(-90.0f), 90.0f, 60.0f}
 #define ARM_LIMIT_J1                  {(-20.0f), 175.0f, 60.0f}
-#define ARM_LIMIT_J2                  {(-175.0f), 175.0f, 60.0f}
-#define ARM_LIMIT_J3                  {(-110.0f), 110.0f, 60.0f}
-#define ARM_LIMIT_J4                  {(-175.0f), 175.0f, 90.0f}
-#define ARM_LIMIT_J5                  {(-120.0f), 70.0f, 90.0f}
-#define ARM_LIMIT_J6                  {(-175.0f), 175.0f, 90.0f}
+// 原来：{(-175.0f), 175.0f, 60.0f}
+#define LOCK_DEG                      -0.439453125f//J2的位置，到时候上电读一下填在这，
+#define ARM_LIMIT_J2   {(LOCK_DEG - 0.5f), (LOCK_DEG + 0.5f), 60.0f}   // 锁死J2在一个角度
+//#define ARM_LIMIT_J2                  {(-175.0f), 175.0f, 60.0f}
+#define ARM_LIMIT_J3                  {(-110.0f), 110.0f, 90.0f}
+#define ARM_LIMIT_J4                  {(-175.0f), 175.0f, 180.0f}
+#define ARM_LIMIT_J5                  {(-120.0f), 70.0f, 210.0f}
+#define ARM_LIMIT_J6                  {(-175.0f), 175.0f, 180.0f}
 //关节速度限制 待加
 
 //关节 PID 参数，单位 deg -> N*m，阻抗用PD
 //每行：kp, ki, kd, d_alpha, sum_error_max, output_max, total_output_max，单位 deg -> N*m
 #define ARM_GAIN_J0                   {0.1f, 0.0f, 1.2f, 0.80f, 0.0f, 1.2f, 1.2f}
 #define ARM_GAIN_J1                   {0.4f, 0.0f, 5.0f, 0.80f, 0.0f, 2.5f, 2.5f}
-#define ARM_GAIN_J2                   {0.03f, 0.0f, 0.5f, 0.90f, 0.0f, 0.5f, 0.5f}
+// 给六轴自定义控制器用的J2
+//#define ARM_GAIN_J2   {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}   // 这一套让电机失能，结构把固定件打出来以后再考虑
+#define ARM_GAIN_J2                   {0.06f, 0.0f, 0.5f, 0.90f, 0.0f, 0.5f, 0.5f}
 #define ARM_GAIN_J3                   {0.2f, 0.0f, 3.0f, 0.0f, 0.0f, 0.6f, 0.6f}
-#define ARM_GAIN_J4                   {0.010f, 0.0f, 0.15f, 0.0f, 0.0f, 0.25f, 0.25f}
-#define ARM_GAIN_J5                   {0.007f, 0.0f, 0.15f, 0.0f, 0.0f, 0.2f, 0.2f}
+#define ARM_GAIN_J4                   {0.010f, 0.0f, 0.1f, 0.0f, 0.0f, 0.25f, 0.25f}
+#define ARM_GAIN_J5                   {0.007f, 0.0f, 0.1f, 0.0f, 0.0f, 0.2f, 0.2f}
 #define ARM_GAIN_J6                   {0.003f, 0.0f, 0.012f, 0.0f, 0.0f, 0.05f, 0.05f}
 
 //重力补偿
@@ -119,9 +124,9 @@ static void Module_MonitorInit(void)
 #define ARM_GRAVITY_SIGN              1
 #define ARM_GRAVITY_G                 9.81f
 //各轴单独开关：1 = 该轴叠加重力前馈
-#define ARM_GRAVITY_EN_J0             0U
+#define ARM_GRAVITY_EN_J0             0U //六轴自定义控制器用0 7轴时改为1
 #define ARM_GRAVITY_EN_J1             1U
-#define ARM_GRAVITY_EN_J2             1U
+#define ARM_GRAVITY_EN_J2             1U //让j2自己抱死
 #define ARM_GRAVITY_EN_J3             1U
 #define ARM_GRAVITY_EN_J4             1U
 #define ARM_GRAVITY_EN_J5             1U
@@ -165,14 +170,16 @@ static const float armGravityBeta[ARM_GRAVITY_BETA_DIM_OF(ARM_JOINT_NUM)] =
 #define ARM_IK_CONVERGED_ROT_RAD      2e-3      //姿态收敛误差
 #define ARM_IK_MAX_LIMIT_PASSES       4         //关节越位最大次数
 #define ARM_IK_MAX_LEAD_DEG           1000.0      //指令领先实测角的上限，why这个意思是就是慢慢跟防止跳变？，直接算呢
-#define ARM_IK_WEIGHT                 {1.0f, 1.0f, 1.0f, 1.0f, 0.5f, 0.5f, 0.5f}  //关节权重，越大越不愿动
+//#define ARM_IK_WEIGHT                 {1.0f, 1.0f, 1.0f, 1.0f, 0.5f, 0.5f, 0.5f}  //关节权重，越大越不愿动
+#define ARM_IK_WEIGHT        {1.0f, 1.0f, 1000.0f, 1.0f, 0.5f, 0.5f, 0.5f}//改大J2让J2不动，六轴自定义控制器用
 
 //ARM_TRAJ：总耗时 T（秒，所有关节共用，峰值速度 = 1.5 * 该关节位移 / T）和更新周期（必须与 Arm 任务周期一致，当前 2 ms）
 #define ARM_TRAJ_DURATION_S           2.0f
 #define ARM_TRAJ_CYCLE_S              0.002f
 //ARM_TRAJ 最大角速度由 ARM_LIMIT_J0..J6 的 max_vel_dps 配置。
 //ARM_TRAJ / ARM_TRAJ_CART 的测试终点，J0..J6 顺序，单位 deg，按单圈绝对角解释；笛卡尔终点位姿由它按 DH 表正解得到
-#define ARM_TRAJ_END_ABS_DEG          {7.251f, 27.411f, 4.395f, -102.015f, 3.241f, 49.790f, 55.558f}
+//#define ARM_TRAJ_END_ABS_DEG          {7.251f, 27.411f, 4.395f, -102.015f, 3.241f, 49.790f, 55.558f}
+#define ARM_TRAJ_END_ABS_DEG          {7.251f, 27.411f, LOCK_DEG, -102.015f, 3.241f, 49.790f, 55.558f}//锁死J2在一个角度
 
 //J0~J3 在 CAN1，J4~J6 在 CAN2，反馈在 Arm_Init 里绑到对应 CAN
 static void Module_ArmInit(void)

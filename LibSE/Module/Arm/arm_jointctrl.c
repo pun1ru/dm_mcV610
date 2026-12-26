@@ -207,7 +207,15 @@ void Arm_AlignJointTarget(Arm_t *arm)
         ctrl->target_deg = DoubleEdgeLimiter(arm->observer.joint_deg[i],
                                              ctrl->limit_min_deg,
                                              ctrl->limit_max_deg);
-        ctrl->target_cmd_deg = ctrl->target_deg;
+        // 六轴模式：J2 从当前实际角度开始，逐渐移动到固定角度
+        if (i == ARM_J2)
+        {
+            ctrl->target_cmd_deg = arm->observer.joint_deg[i];
+        }
+        else
+        {
+            ctrl->target_cmd_deg = ctrl->target_deg;
+        }
         ctrl->output = 0.0f;
         PIDReset(&ctrl->pid);
         PIDReset(&ctrl->spd_pid);
@@ -224,7 +232,15 @@ void Arm_AlignHostTarget(Arm_t *arm)
         ctrl->target_deg = DoubleEdgeLimiter(arm->observer.joint_deg[i],
                                              ctrl->limit_min_deg,
                                              ctrl->limit_max_deg);
-        ctrl->target_cmd_deg = ctrl->target_deg;
+        // 六轴模式：J2 从当前实际角度开始限速移动
+        if (i == ARM_J2)
+        {
+            ctrl->target_cmd_deg = arm->observer.joint_deg[i];
+        }
+        else
+        {
+            ctrl->target_cmd_deg = ctrl->target_deg;
+        }
         ctrl->output = 0.0f;
         PIDReset(&ctrl->pid);
         arm->host.host_target_deg[i] = ctrl->target_deg;
@@ -363,6 +379,12 @@ static void Arm_UpdateSpdTestTarget(Arm_t *arm)
             st->hold_mask |= (uint8_t)(1U << old);
             st->speed_mask = 0U;
             st->selected_joint = (uint8_t)((old + 1U) % n);
+            // 六轴模式：速度测试跳过 J2
+            if (st->selected_joint == ARM_J2)
+            {
+                st->selected_joint =
+                    (uint8_t)((st->selected_joint + 1U) % n);
+            }
             st->ch4_switch_armed = 0U;
         }
     }
@@ -713,7 +735,9 @@ static void Arm_LimitTargetStep(Arm_t *arm)
         const uint8_t bit = (uint8_t)(1U << i);
         const float vmax = arm->config.param.limit[i].max_vel_dps;
 
+        // 六轴模式：J2 独立闭环，不受上位机闭环掩码影响
         if (arm->state == ARM_HOST &&
+            i != ARM_J2 &&
             (arm->host.host_closed_loop_mask & bit) == 0U)
         {
             continue;
@@ -889,6 +913,13 @@ void Arm_UpdateTarget(Arm_t *arm)
         Arm_TrackJointTarget(arm);
         break;
     }
+        /* 六轴模式：J2 始终锁在固定角——目标取“进入时锁存的多圈限位带中点”
+     * （限位带 = LOCK_DEG±0.5 锁存到当前圈后，中点就是 LOCK_DEG 在当前圈的等价多圈角） */
+    arm->joint_ctrl[ARM_J2].target_deg =
+        0.5f * (arm->joint_ctrl[ARM_J2].limit_min_deg +
+                arm->joint_ctrl[ARM_J2].limit_max_deg);
+
+   
 
     Arm_LimitTargetStep(arm);
 }
@@ -920,6 +951,10 @@ void Arm_JointControl(Arm_t *arm)
         /* 速度测试里角度环直接在锁存的电机角上算，不经过差速腕的关节 -> 电机换算，避免被测电机动时带动另一个电机反向补偿 */
         for (uint8_t i = 0U; i < arm->config.param.joint_count; ++i)
         {
+            if (i == ARM_J2)
+            {
+            continue;
+            }
             arm->joint_ctrl[i].motor_target_deg = arm->spd_test.motor_hold_deg[i];
         }
     }
@@ -932,8 +967,9 @@ void Arm_JointControl(Arm_t *arm)
         const bool position_mode = motor->motorcmd.control_mode == MODE_POSITION;
         const uint8_t bit = (uint8_t)(1U << i);
         const bool spd_test = arm->state == ARM_SPD_TEST;
-        const bool speed_loop = spd_test && (arm->spd_test.speed_mask & bit) != 0U;
+        const bool speed_loop =  spd_test && i != ARM_J2 && (arm->spd_test.speed_mask & bit) != 0U;
         const bool closed_loop =
+            (i == ARM_J2) || // J2 始终闭环保持固定角,六轴自定义控制器用，改七周的时候记得删
             (arm->state == ARM_ENABLE) || (arm->state == ARM_IK) ||
             (arm->state == ARM_POS_TEST) || (arm->state == ARM_TRAJ) ||
             (arm->state == ARM_TRAJ_CART) ||
