@@ -85,17 +85,8 @@ static void Module_ArmInit(void)
                             [ARM_J4] = &armJ4Motor.base, [ARM_J5] = &armJ5Motor.base,
                             [ARM_J6] = &armJ6Motor.base},
                   .waist_motor = &armWaistMotor.base,
-                  .support_motor = &armSupportMotor.base,
                   .tcp_motor = &armGripperMotor.base},
         .state = {.role = ARM_ROLE, .init_state = ARM_PROTECTED},
-        /* 标定入口：从 armSupportMotor.base.feedback.multi_angle_rad 读取所需角度。
-         * 填入 target_rad、实测限位、正的限速后才允许使能。全零配置仅查询反馈。
-         * 这些值均为电机原生 rad、rad/s，不使用七轴的角度制和零点表。 */
-        .support = {.target_rad = 0.0f, .min_rad = 0.0f, .max_rad = 0.0f, .speed_rad_s = 0.0f},
-        /* Waist 还需填写 MIT 增益并打开 ARM_WAIST_ENABLE_ALLOWED。
-         * 退出保护后从当前位置向目标缓动，运行中可用 Arm_SetWaistTargetRad 更新目标。 */
-        .waist = {.target_rad = 0.0f, .min_rad = 0.0f, .max_rad = 0.0f, .speed_rad_s = 0.0f,
-                  .kp = 0.0f, .kd = 0.0f},
         .param =
         {
             .joint_count = ARM_JOINT_NUM,
@@ -113,10 +104,8 @@ static void Module_ArmInit(void)
     };
     const bool armReady = Arm_Init(&armInstance, &config);
     configASSERT(armReady);
-    /* 两个辅助轴目前都在 CAN2。以后迁移 Waist 时，收发总线须一起改。 */
-    const bool waistBound = Motor_BindCan(&armWaistMotor.base, can2);
-    const bool supportBound = Motor_BindCan(&armSupportMotor.base, can2);
-    configASSERT(waistBound && supportBound);
+    /* 腰电机目前 Arm 模块尚未接入控制，先把反馈绑到 CAN2 方便后续扩展 */
+    (void)Motor_BindCan(&armWaistMotor.base, can2);
 }
 /*--------------------------------------上位机--------------------------------------*/
 //收发共用 UART10（921600）：发送任务周期调 Host_Transmit，接收中断只校验并入队，

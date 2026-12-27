@@ -56,7 +56,6 @@ extern ArmStateMachine_t armState;
 /*--------------------------------------电机实例--------------------------------------*/
 /* Big 7-axis arm: waist + J0..J6; TCP gripper is a separate actuator. */
 extern DMMotor_t armWaistMotor;
-extern DMMotor_t armSupportMotor;
 extern DMMotor_t armJ0Motor;
 extern DMMotor_t armJ1Motor;
 extern DMMotor_t armJ2Motor;

@@ -3,10 +3,17 @@
     "tasks": [
         {
             "label": "CMSIS Erase",
-            "type": "cmsis-csolution.pyocd",
+            "type": "shell",
             "command": "pyocd",
             "options": {
-                "cwd": "${workspaceFolder}/MDK-ARM"
+                "cwd": "${workspaceFolder}/MDK-ARM",
+                "shell": {
+                    "executable": "cmd.exe",
+                    "args": [
+                        "/d",
+                        "/c"
+                    ]
+                }
             },
             "args": [
                 "erase",
@@ -20,10 +27,17 @@
         },
         {
             "label": "CMSIS Load",
-            "type": "cmsis-csolution.pyocd",
+            "type": "shell",
             "command": "pyocd",
             "options": {
-                "cwd": "${workspaceFolder}/MDK-ARM"
+                "cwd": "${workspaceFolder}/MDK-ARM",
+                "shell": {
+                    "executable": "cmd.exe",
+                    "args": [
+                        "/d",
+                        "/c"
+                    ]
+                }
             },
             "args": [
                 "load",
@@ -36,10 +50,17 @@
         },
         {
             "label": "CMSIS Run",
-            "type": "cmsis-csolution.pyocd",
+            "type": "shell",
             "command": "pyocd",
             "options": {
-                "cwd": "${workspaceFolder}/MDK-ARM"
+                "cwd": "${workspaceFolder}/MDK-ARM",
+                "shell": {
+                    "executable": "cmd.exe",
+                    "args": [
+                        "/d",
+                        "/c"
+                    ]
+                }
             },
             "args": [
                 "gdbserver",
@@ -79,9 +100,7 @@
                 }
             },
             "args": [
-                "info",
-                "--probe",
-                "cmsisdap:",
+                "list",
                 "--cbuild-run",
                 "${command:cmsis-csolution.getCbuildRunFile}"
             ],

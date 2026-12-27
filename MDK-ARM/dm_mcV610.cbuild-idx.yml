@@ -1,9 +1,8 @@
 build-idx:
-  generated-by: csolution version 2.16.1+p1-g25e5e3af
-  target: dm_mcV610
+  generated-by: csolution version 2.12.0
   csolution: dm_mcV610.csolution.yml
   cbuild-run: out/dm_mcV610+dm_mcV610.cbuild-run.yml
-  tmpdir: tmp/dm_mcV610/default
+  tmpdir: tmp
   cprojects:
     - cproject: dm_mcV610.cproject.yml
   cbuilds:
@@ -13,7 +12,7 @@ build-idx:
       messages:
         info:
           - dm_mcV610.cbuild-pack.yml - file is already up-to-date
-          - dm_mcV610+dm_mcV610.cbuild-run.yml - file generated successfully
-          - dm_mcV610+dm_mcV610.cbuild.yml - file generated successfully
+          - dm_mcV610+dm_mcV610.cbuild-run.yml - file is already up-to-date
+          - dm_mcV610+dm_mcV610.cbuild.yml - file is already up-to-date
       packs-unused:
         - pack: ARM::CMSIS-NN@4.0.0
