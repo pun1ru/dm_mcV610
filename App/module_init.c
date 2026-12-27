@@ -93,8 +93,8 @@ static void Module_MonitorInit(void)
 #define ARM_DIRECTION_J5              1
 #define ARM_DIRECTION_J6              (-1)      // 对调后沿用原 J6 关节的方向，实机未复核
 //关节工作区间
-#define ARM_LIMIT_J0                  {(-90.0f), 90.0f, 60.0f}
-#define ARM_LIMIT_J1                  {(-20.0f), 175.0f, 60.0f}
+#define ARM_LIMIT_J0                  {(-90.0f), 90.0f, 90.0f}
+#define ARM_LIMIT_J1                  {(-20.0f), 175.0f, 90.0f}
 // 原来：{(-175.0f), 175.0f, 60.0f}
 #define LOCK_DEG                      -0.439453125f//J2的位置，到时候上电读一下填在这，
 #define ARM_LIMIT_J2   {(LOCK_DEG - 0.5f), (LOCK_DEG + 0.5f), 60.0f}   // 锁死J2在一个角度
@@ -119,6 +119,7 @@ static void Module_MonitorInit(void)
 
 //重力补偿
 #define ARM_GRAVITY_ENABLE            1U        //0：不计算，也不会有任何前馈
+#define ARM_GRAVITY_USE_REFIT         1U        // 1：2026-12-26 固定 J2 重新拟合；0：恢复 2026-11-26 原参数
 #define ARM_GRAVITY_USE_BETA          1U        //1：用 12 维 beta（正式控制）；0：用 28 维 pi（核对用）
 //前馈符号相对 dU/dq：+1 同号；若实测悬停时关节往重力方向塌，把它改成 -1（只在 Arm_GravityUpdate 里乘一次）
 #define ARM_GRAVITY_SIGN              1
@@ -129,12 +130,42 @@ static void Module_MonitorInit(void)
 #define ARM_GRAVITY_EN_J2             1U //让j2自己抱死
 #define ARM_GRAVITY_EN_J3             1U
 #define ARM_GRAVITY_EN_J4             1U
-#define ARM_GRAVITY_EN_J5             1U
+#define ARM_GRAVITY_EN_J5             1U        // 恢复 J5 重力前馈。单轴开关独立于参数组，回退参数时仍生效。
 #define ARM_GRAVITY_EN_J6             1U
 #define ARM_GRAVITY_JOINT_MASK        ((ARM_GRAVITY_EN_J0 << 0) | (ARM_GRAVITY_EN_J1 << 1) | (ARM_GRAVITY_EN_J2 << 2) | \
                                        (ARM_GRAVITY_EN_J3 << 3) | (ARM_GRAVITY_EN_J4 << 4) | (ARM_GRAVITY_EN_J5 << 5) | \
                                        (ARM_GRAVITY_EN_J6 << 6))
 
+// 两组均按同一套七轴 DH 定义。切换 ARM_GRAVITY_USE_REFIT 后重新编译，pi 和 beta 成对切换。
+// ARM_GRAVITY_USE_BETA 只选择同一组内的计算方式。pi 每行依次为 [m*cx, m*cy, m*cz, m]。
+#if ARM_GRAVITY_USE_REFIT
+// 2026-12-26：gravity_round1_187.csv + gravity_round2_81.csv，共 268 个静态候选点。
+// 来源：Host/logs/gravity/gravity_fit.json。按实测力矩噪声加权，sign=+1，rcond=0.01，无零偏项。
+// J2 固定在 LOCK_DEG 附近，拟合有效秩 11。改变 J2 锁定角或恢复七轴活动后需重新辨识。
+// J1 额外倍率保持 1.0，避免重复补偿。以下为离线拟合结果，尚未通过实机悬停验证。
+static const float armGravityPi[ARM_GRAVITY_PI_DIM_OF(ARM_JOINT_NUM)] =
+{
+    +0.0000000000f, +0.0000000000f, +0.0000000000f, +0.0000000000f,  // J0
+    -0.0109122088f, +0.0815282671f, +0.0000000000f, +0.0000000000f,  // J1
+    -0.0109092222f, -0.0004351996f, -0.0815282671f, +0.0120661835f,  // J2
+    -0.0034038748f, -0.0141060638f, +0.0004351996f, +0.0120661835f,  // J3
+    -0.0007607872f, -0.0000984309f, +0.0141060638f, +0.0134767899f,  // J4
+    +0.0004384027f, +0.0025928181f, +0.0000984309f, +0.0134767899f,  // J5
+    -0.0000871672f, +0.0000904339f, -0.0025928181f, +0.0134767899f,  // J6
+};
+
+// 由上面的 28 维 pi 投影得到 12 维 beta，按 h2 到 h7 的 x、y 分量排列。
+static const float armGravityBeta[ARM_GRAVITY_BETA_DIM_OF(ARM_JOINT_NUM)] =
+{
+    -0.0109122088f, +0.1726118192f,  // h2x, h2y
+    -0.0109092222f, -0.0008703991f,  // h3x, h3y
+    -0.0034038748f, -0.0322551645f,  // h4x, h4y
+    -0.0007607872f, -0.0001968618f,  // h5x, h5y
+    +0.0004384027f, +0.0051856362f,  // h6x, h6y
+    -0.0000871672f, +0.0000904339f,  // h7x, h7y
+};
+#else
+// 2026-11-26 原始参数，保留用于对照和回退。
 //28 维 pi
 static const float armGravityPi[ARM_GRAVITY_PI_DIM_OF(ARM_JOINT_NUM)] =
 {
@@ -157,6 +188,7 @@ static const float armGravityBeta[ARM_GRAVITY_BETA_DIM_OF(ARM_JOINT_NUM)] =
     +0.0004932583f, +0.0060638986f,  //h6x, h6y
     -0.0001107794f, +0.0001979887f,  //h7x, h7y
 };
+#endif  // ARM_GRAVITY_USE_REFIT
 
 //数值逆解
 #define ARM_IK_DAMPING                0.03      //阻尼参数，越大越不容易发散，但收敛慢

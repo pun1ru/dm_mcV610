@@ -41,15 +41,19 @@ static float Arm_LimitTotalTorque(const Arm_t *arm, uint8_t joint, float torque)
 #if ARM_GRAVITY_OUTPUT
 /* 闭环关节的最终输出 = PID 输出 + 重力前馈（sign 已在 Arm_GravityUpdate 里乘过，这里不再乘）
  * 重力前馈不受 PID 的 output_max 限制；两者的和由调用方统一做总力矩限幅 */
+
+
 static float Arm_AddGravity(Arm_t *arm, uint8_t joint, float pid_output)
 {
     if (arm->config.param.gravity.enable == 0U || arm->gravity.model_valid == 0U)
     {
         return pid_output;
     }
+    
     arm->gravity.output_active = 1U;
-    return pid_output + arm->gravity.torque_cmd[joint];
-}
+
+    return pid_output + arm->gravity.torque_cmd[joint];;
+    }
 #endif
 
 #if ARM_FRICTION_OUTPUT
