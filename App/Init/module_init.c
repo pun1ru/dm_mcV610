@@ -84,22 +84,33 @@ static void Module_ArmInit(void)
                             [ARM_J2] = &armJ2Motor.base, [ARM_J3] = &armJ3Motor.base,
                             [ARM_J4] = &armJ4Motor.base, [ARM_J5] = &armJ5Motor.base,
                             [ARM_J6] = &armJ6Motor.base},
+                  .yaw_motor = &armYawMotor.base,
                   .waist_motor = &armWaistMotor.base,
-                  .support_motor = &armSupportMotor.base,
                   .tcp_motor = &armGripperMotor.base},
         .state = {.role = ARM_ROLE, .init_state = ARM_PROTECTED},
-        /* 标定入口：从 armSupportMotor.base.feedback.multi_angle_rad 读取所需角度。
+        /* 标定入口：从 armWaistMotor.base.feedback.multi_angle_rad 读取所需角度。
          * 填入 target_rad、实测限位、正的限速后才允许使能。全零配置仅查询反馈。
          * 这些值均为电机原生 rad、rad/s，不使用七轴的角度制和零点表。 */
-        .support = {.target_rad = 0.0f, .min_rad = 0.0f, .max_rad = 0.0f, .speed_rad_s = 0.0f},
-        /* Waist 还需填写 MIT 增益并打开 ARM_WAIST_ENABLE_ALLOWED。
-         * 退出保护后从当前位置向目标缓动，运行中可用 Arm_SetWaistTargetRad 更新目标。 */
-        .waist = {.target_rad = 0.0f, .min_rad = 0.0f, .max_rad = 0.0f, .speed_rad_s = 0.0f,
+        .waist = {.target_rad = 0.0f, .min_rad = 0.0f, .max_rad = 0.0f, .speed_rad_s = 0.0f},
+        /* Yaw 还需填写 MIT 增益并打开 ARM_YAW_ENABLE_ALLOWED。
+         * 退出保护后从当前位置向目标缓动，运行中可用 Arm_SetYawTargetRad 更新目标。 */
+        .yaw = {.target_rad = 0.0f, .min_rad = 0.0f, .max_rad = 0.0f, .speed_rad_s = 0.0f,
                   .kp = 0.0f, .kd = 0.0f},
         .param =
         {
             .joint_count = ARM_JOINT_NUM,
             .use_differential = false,
+            /* J0 固定竖直，以下七行以 J0 局部系为参考，未乘入 J0 到 B 的固定变换。
+             * 改进 DH 字段顺序为 alpha_deg、a_m、d_m、theta_offset_deg。 */
+            .dh = {
+                [ARM_J0] = {  0.0f, -0.3105f, 0.140830475f,   0.0f}, /* J1 */
+                [ARM_J1] = {-90.0f,  0.0f,    0.0044f,        0.0f}, /* J2 */
+                [ARM_J2] = { 90.0f,  0.0f,    0.1990f,        0.0f}, /* J3 */
+                [ARM_J3] = {-90.0f,  0.0f,    0.0025f,      -90.0f}, /* J4 */
+                [ARM_J4] = { 90.0f,  0.0f,    0.1910f,        0.0f}, /* J5 */
+                [ARM_J5] = {-90.0f,  0.0f,    0.0003f,        0.0f}, /* J6 */
+                [ARM_J6] = { 90.0f,  0.0f,    0.0344f,        0.0f}, /* J7 */
+            },
             .end_to_tcp = BIG7AXIS_END_TO_TCP,
             .zero_point = BIG7AXIS_ZERO_POINTS,
             .direction = BIG7AXIS_DIRECTIONS,
@@ -113,10 +124,10 @@ static void Module_ArmInit(void)
     };
     const bool armReady = Arm_Init(&armInstance, &config);
     configASSERT(armReady);
-    /* 两个辅助轴目前都在 CAN2。以后迁移 Waist 时，收发总线须一起改。 */
+    /* 两个辅助轴目前都在 CAN2。以后迁移 Yaw 时，收发总线须一起改。 */
+    const bool yawBound = Motor_BindCan(&armYawMotor.base, can2);
     const bool waistBound = Motor_BindCan(&armWaistMotor.base, can2);
-    const bool supportBound = Motor_BindCan(&armSupportMotor.base, can2);
-    configASSERT(waistBound && supportBound);
+    configASSERT(yawBound && waistBound);
 }
 /*--------------------------------------上位机--------------------------------------*/
 //收发共用 UART10（921600）：发送任务周期调 Host_Transmit，接收中断只校验并入队，

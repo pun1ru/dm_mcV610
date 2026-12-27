@@ -16,8 +16,8 @@ QueueHandle_t armCmdQueue;
 ArmStateMachine_t armState;
 
 /*--------------------------------------motor实例--------------------------------------*/
+DMMotor_t armYawMotor;
 DMMotor_t armWaistMotor;
-DMMotor_t armSupportMotor;
 DMMotor_t armJ0Motor;
 DMMotor_t armJ1Motor;
 DMMotor_t armJ2Motor;

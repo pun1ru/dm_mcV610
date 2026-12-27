@@ -11,10 +11,10 @@
 #define ARM_CAN2_INDEX                SYSTEM_CAN2_INDEX
 #define ARM_DM_CONTROL_MODE           MODE_MIT
 
-#define ARM_WAIST_MOTOR_ID            10U
-#define ARM_WAIST_FEEDBACK_ID         0x1AU
-#define ARM_SUPPORT_MOTOR_ID          1U
-#define ARM_SUPPORT_FEEDBACK_ID       0x11U
+#define ARM_YAW_MOTOR_ID            10U
+#define ARM_YAW_FEEDBACK_ID         0x1AU
+#define ARM_WAIST_MOTOR_ID          1U
+#define ARM_WAIST_FEEDBACK_ID       0x11U
 #define ARM_J0_MOTOR_ID               2U
 #define ARM_J0_FEEDBACK_ID            0x12U
 #define ARM_J1_MOTOR_ID               3U
@@ -37,9 +37,9 @@
 
 /* LSB 按电机调试工具当前配置同步：{p_min, p_max, v_min, v_max, kp_min, kp_max,
  * kd_min, kd_max, t_min, t_max}。改电机上位机参数时必须同步这里。 */
-static const LSB s_lsbWaist =
+static const LSB s_lsbYaw =
     {-3.14159f, 3.14159f, -20.0f, 20.0f, 0.0f, 500.0f, 0.0f, 5.0f, -120.0f, 120.0f};//依据云台电机修改
-static const LSB s_lsbSupport =
+static const LSB s_lsbWaist =
     {-3.14159f, 3.14159f, -20.0f, 20.0f, 0.0f, 500.0f, 0.0f, 5.0f, -120.0f, 120.0f};//可能需要修改
 static const LSB s_lsbJ0 =
     {-3.14159f, 3.14159f, -45.0f, 45.0f, 0.0f, 500.0f, 0.0f, 5.0f, -54.0f, 54.0f};
@@ -79,29 +79,29 @@ void Motor_Init(void)
     CanInstance_t *can1 = &can_instances[ARM_CAN1_INDEX];
     CanInstance_t *can2 = &can_instances[ARM_CAN2_INDEX];
 
-    /* Waist 使用 MIT（0x00A），Support 使用位置速度模式（0x101）。
+    /* Yaw 使用 MIT（0x00A），Waist 使用位置速度模式（0x101）。
      * 两轴直接解码原生角度，禁止用零位置指令代替反馈查询。 */
-    const DMMotorConfig_t waist =
+    const DMMotorConfig_t yaw =
     {
         .motor_type = DM_6248,//目前还没有确定，到时候记得改
-        .motor_id = ARM_WAIST_MOTOR_ID,
-        .feedback_id = ARM_WAIST_FEEDBACK_ID,
+        .motor_id = ARM_YAW_MOTOR_ID,
+        .feedback_id = ARM_YAW_FEEDBACK_ID,
         .zero_point = ARM_ZERO_POINT_TBD,
         .inverse = ARM_INVERSE_TBD,
         .control_mode = MODE_MIT,
         .direct_multi_turn = true,
-        .lsb = s_lsbWaist,
+        .lsb = s_lsbYaw,
     };
-    const DMMotorConfig_t support =
+    const DMMotorConfig_t waist =
     {
         .motor_type = DM_6248,
-        .motor_id = ARM_SUPPORT_MOTOR_ID,
-        .feedback_id = ARM_SUPPORT_FEEDBACK_ID,
+        .motor_id = ARM_WAIST_MOTOR_ID,
+        .feedback_id = ARM_WAIST_FEEDBACK_ID,
         .zero_point = ARM_ZERO_POINT_TBD,
         .inverse = ARM_INVERSE_TBD,
         .control_mode = MODE_POSITION,
         .direct_multi_turn = true,
-        .lsb = s_lsbSupport,
+        .lsb = s_lsbWaist,
     };
     const DMMotorConfig_t j0 = Motor_DmConfig(DM_8009, ARM_J0_MOTOR_ID, ARM_J0_FEEDBACK_ID, &s_lsbJ0);
     const DMMotorConfig_t j1 = Motor_DmConfig(DM_8009, ARM_J1_MOTOR_ID, ARM_J1_FEEDBACK_ID, &s_lsbJ1);
@@ -113,8 +113,8 @@ void Motor_Init(void)
     const DMMotorConfig_t gripper = Motor_DmConfig(DM_4310, ARM_GRIPPER_MOTOR_ID, ARM_GRIPPER_FEEDBACK_ID, &s_lsbGripper);
 
     /* CAN2：腰 + 支撑 + J0 + J1；CAN1：J2~J6 + 夹爪（后六个） */
+    DMMotor_Init(&armYawMotor, can2->can, &yaw);
     DMMotor_Init(&armWaistMotor, can2->can, &waist);
-    DMMotor_Init(&armSupportMotor, can2->can, &support);
     DMMotor_Init(&armJ0Motor, can2->can, &j0);
     DMMotor_Init(&armJ1Motor, can2->can, &j1);
     DMMotor_Init(&armJ2Motor, can1->can, &j2);
