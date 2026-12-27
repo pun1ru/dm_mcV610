@@ -54,15 +54,16 @@ extern const bool armDualBoard;
 extern ArmStateMachine_t armState;
 
 /*--------------------------------------电机实例--------------------------------------*/
-/* 六轴臂 J0~J5：J0~J2 在 CAN2，J3~J5 和夹爪在 CAN1 */
-extern LKMotor_t armJ0Motor;    /* 大 Yaw，MG8016-i6 */
-extern RSMotor_t armJ1Motor;    /* 大 Pitch，RS04 */
-extern RSMotor_t armJ2Motor;    /* 小 Pitch，RS03 */
-extern DMMotor_t armJ3Motor;    /* RollB，DM-J4340 */
-extern DMMotor_t armJ4Motor;    /* PitchF，DM-J4310 */
-extern DMMotor_t armJ5Motor;    /* RollF，DM-J4310 */
-extern DMMotor_t armGripperMotor; /* TCP 夹爪，DM-J4310 */
-
+/* Big 7-axis arm: waist + J0..J6; TCP gripper is a separate actuator. */
+extern DMMotor_t armWaistMotor;
+extern DMMotor_t armJ0Motor;
+extern DMMotor_t armJ1Motor;
+extern DMMotor_t armJ2Motor;
+extern DMMotor_t armJ3Motor;
+extern DMMotor_t armJ4Motor;
+extern DMMotor_t armJ5Motor;
+extern DMMotor_t armJ6Motor;
+extern DMMotor_t armGripperMotor;
 /*--------------------------------------模块实例--------------------------------------*/
 extern Monitor_t systemMonitor;
 extern Arm_t armInstance;

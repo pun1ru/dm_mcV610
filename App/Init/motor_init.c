@@ -1,131 +1,71 @@
 #include "system_init.h"
+
 #include "Motor.h"
 #include "system_instance.h"
-//宏定义，电机绑定的can总线，电机型号，电机ID，电机反馈ID，电机零点，电机方向，控制模式
-//inverse 只影响力矩/电流指令方向（各驱动内部取反），不改变反馈，也不影响观测角
-//关节观测角的正负由 module_init.c 里 ArmConfig.param.direction 决定，见 arm_kinematics 的 Arm_UpdateJointAngle
 
-//六轴臂：J0~J2 在 CAN2，J3~J5 和夹爪在 CAN1
-//J0 大Yaw MG8016-i6 / J1 大Pitch RS04 / J2 小Pitch RS03 / J3 RollB 为 DM4340，J4 PitchF、J5 RollF 为 DM4310
+/* 七轴臂电机：腰电机 J6248P，J0/J1 J8009P，J2/J3/J5 J4340P，J4/J6 及夹爪 4310。
+ * 电机 ID、反馈 ID、零点、方向、LSB 均为暂定值，实机确认后逐个修改：
+ *   - 达妙电机反馈 ID = 0x10 + motor_id（上电前按电机上位机里的 CAN ID 核对）
+ *   - LSB 为 0 时驱动按型号填默认暂定范围，最终必须与上位机 PMAX/VMAX/TMAX 一致 */
 #define ARM_CAN1_INDEX                SYSTEM_CAN1_INDEX
 #define ARM_CAN2_INDEX                SYSTEM_CAN2_INDEX
-
-#define ARM_LK_CONTROL_MODE           MODE_TORQUE
-#define ARM_RS_CONTROL_MODE           MODE_TORQUE
 #define ARM_DM_CONTROL_MODE           MODE_MIT
 
-//零点单位随电机类型：
-//  LK：16 位编码器值（0~65535）
-//  RS：位置 [-12.57, 12.57] rad 线性映射到 0~65535 的原始值
-//  DM：位置 [P_MIN, P_MAX] 线性映射到 0~65535 的原始值，P 范围见 s_dmLsb*
-//零点使用当前实机标定值。
+#define ARM_WAIST_MOTOR_ID            1U
+#define ARM_WAIST_FEEDBACK_ID         0x11U
+#define ARM_J0_MOTOR_ID               2U
+#define ARM_J0_FEEDBACK_ID            0x12U
+#define ARM_J1_MOTOR_ID               3U
+#define ARM_J1_FEEDBACK_ID            0x13U
+#define ARM_J2_MOTOR_ID               4U
+#define ARM_J2_FEEDBACK_ID            0x14U
+#define ARM_J3_MOTOR_ID               5U
+#define ARM_J3_FEEDBACK_ID            0x15U
+#define ARM_J4_MOTOR_ID               6U
+#define ARM_J4_FEEDBACK_ID            0x16U
+#define ARM_J5_MOTOR_ID               7U
+#define ARM_J5_FEEDBACK_ID            0x17U
+#define ARM_J6_MOTOR_ID               8U
+#define ARM_J6_FEEDBACK_ID            0x18U
+#define ARM_GRIPPER_MOTOR_ID          9U
+#define ARM_GRIPPER_FEEDBACK_ID       0x19U
 
-//J0 大Yaw MG8016-i6，CAN2，指令/回包 ID 0x141
-#define ARM_J0_MOTOR_MODEL            LK_MG8016_I6
-#define ARM_J0_MOTOR_ID               1U
-#define ARM_J0_FEEDBACK_ID            (LK_CAN_COMMAND_ID_BASE + ARM_J0_MOTOR_ID)
-#define ARM_J0_ZERO_POINT             51003U
-#define ARM_J0_INVERSE                true      // 与 ARM_DIRECTION_J0=-1 同号
-//J1 大Pitch RS04，CAN2
-#define ARM_J1_MOTOR_ID               2U
-#define ARM_J1_MASTER_ID              0U        
-#define ARM_J1_ZERO_POINT             40956U
-#define ARM_J1_INVERSE                false     // 与 ARM_DIRECTION_J1=+1 同号
-//J2 小Pitch RS03，CAN2
-#define ARM_J2_MOTOR_ID               1U
-#define ARM_J2_MASTER_ID              0U
-#define ARM_J2_ZERO_POINT             36118U
-#define ARM_J2_INVERSE                true      // 与 ARM_DIRECTION_J2=-1 同号
-//CAN1 按老工程标签：Gripper=1、RollF=2、PitchF=3、RollB=4。
-#define ARM_GRIPPER_MOTOR_ID          1U
-#define ARM_GRIPPER_FEEDBACK_ID       0x11U
-#define ARM_GRIPPER_ZERO_POINT        9501U     //按老工程 InitAngle 和新的 P±3.14159 换算，实机需复核
-#define ARM_GRIPPER_INVERSE           true
-//J3 RollB DM4340（减速比 40），CAN1
-#define ARM_J3_MOTOR_ID               4U
-#define ARM_J3_FEEDBACK_ID            0x14U
-#define ARM_J3_ZERO_POINT             65139U
-#define ARM_J3_INVERSE                false     // 与 ARM_DIRECTION_J3=+1 同号
-//J4 PitchF DM4310，CAN1
-#define ARM_J4_MOTOR_ID               3U
-#define ARM_J4_FEEDBACK_ID            0x13U
-#define ARM_J4_ZERO_POINT             31785U
-#define ARM_J4_INVERSE                true      // 与 ARM_DIRECTION_J4=-1 同号
-//J5 RollF DM4310，CAN1
-#define ARM_J5_MOTOR_ID               2U
-#define ARM_J5_FEEDBACK_ID            0x12U
-#define ARM_J5_ZERO_POINT             55087U
-#define ARM_J5_INVERSE                true      // 与 ARM_DIRECTION_J5=-1 同号
+#define ARM_ZERO_POINT_TBD            0U
+#define ARM_INVERSE_TBD               false
 
-//四只 CAN1 电机的 LSB 必须与各自电机上位机里的 PMAX/VMAX/TMAX 一致。
-//字段顺序：p_min p_max v_min v_max kp_min kp_max kd_min kd_max t_min t_max
-static const LSB s_dmLsbGripper =
-{
-    -3.14159f, 3.14159f, -30.0f, 30.0f,
-    0.0f, 500.0f, 0.0f, 5.0f,
-    -10.0f, 10.0f,
-};
-static const LSB s_dmLsbPitchF =
-{
-    -3.14159f, 3.14159f, -30.0f, 30.0f,
-    0.0f, 500.0f, 0.0f, 5.0f,
-    -10.0f, 10.0f,
-};
-static const LSB s_dmLsbRollF =
-{
-    -3.14159f, 3.14159f, -45.0f, 45.0f,
-    0.0f, 500.0f, 0.0f, 5.0f,
-    -18.0f, 18.0f,
-};
-static const LSB s_dmLsbRollB =
-{
-    -3.14159f, 3.14159f, -10.0f, 10.0f,
-    0.0f, 500.0f, 0.0f, 5.0f,
-    -28.0f, 28.0f,
-};
+/* LSB 按电机调试工具当前配置同步：{p_min, p_max, v_min, v_max, kp_min, kp_max,
+ * kd_min, kd_max, t_min, t_max}。改电机上位机参数时必须同步这里。 */
+static const LSB s_lsbWaist =
+    {-3.14159f, 3.14159f, -20.0f, 20.0f, 0.0f, 500.0f, 0.0f, 5.0f, -120.0f, 120.0f};
+static const LSB s_lsbJ0 =
+    {-3.14159f, 3.14159f, -45.0f, 45.0f, 0.0f, 500.0f, 0.0f, 5.0f, -54.0f, 54.0f};
+static const LSB s_lsbJ1 =
+    {-3.14159f, 3.14159f, -50.0f, 50.0f, 0.0f, 500.0f, 0.0f, 5.0f, -54.0f, 54.0f};
+static const LSB s_lsbJ2 =
+    {-3.14159f, 3.14159f, -10.0f, 10.0f, 0.0f, 500.0f, 0.0f, 5.0f, -28.0f, 28.0f};
+static const LSB s_lsbJ3 =
+    {-3.14159f, 3.14159f, -10.0f, 10.0f, 0.0f, 500.0f, 0.0f, 5.0f, -28.0f, 28.0f};
+static const LSB s_lsbJ4 =
+    {-3.14159f, 3.14159f, -30.0f, 30.0f, 0.0f, 500.0f, 0.0f, 5.0f, -10.0f, 10.0f};
+static const LSB s_lsbJ5 =
+    {-3.14159f, 3.14159f, -30.0f, 30.0f, 0.0f, 500.0f, 0.0f, 5.0f, -10.0f, 10.0f};
+static const LSB s_lsbJ6 =
+    {-3.14159f, 3.14159f, -45.0f, 45.0f, 0.0f, 500.0f, 0.0f, 5.0f, -18.0f, 18.0f};
+static const LSB s_lsbGripper =
+    {-3.14159f, 3.14159f, -45.0f, 45.0f, 0.0f, 500.0f, 0.0f, 5.0f, -18.0f, 18.0f};
 
-static RSMotorConfig_t Motor_RsConfig(RSMotorModel_t model, uint8_t motor_id, uint8_t master_id,
-                                      uint16_t zero_point, bool inverse)
-{
-    const RSMotorConfig_t config =
-    {
-        .model = model,
-        .motor_id = motor_id,
-        .master_id = master_id,
-        .zero_point = zero_point,
-        .inverse = inverse,
-        .control_mode = ARM_RS_CONTROL_MODE,
-    };
-    return config;
-}
-
-static DMMotorConfig_t Motor_DmConfig(MotorType_t motor_type, uint16_t motor_id, uint16_t feedback_id,
-                                      uint16_t zero_point, bool inverse, const LSB *lsb)
+static DMMotorConfig_t Motor_DmConfig(MotorType_t motor_type, uint16_t motor_id,
+                                      uint16_t feedback_id, const LSB *lsb)
 {
     const DMMotorConfig_t config =
     {
         .motor_type = motor_type,
         .motor_id = motor_id,
         .feedback_id = feedback_id,
-        .zero_point = zero_point,
-        .inverse = inverse,
+        .zero_point = ARM_ZERO_POINT_TBD,
+        .inverse = ARM_INVERSE_TBD,
         .control_mode = ARM_DM_CONTROL_MODE,
         .lsb = *lsb,
-    };
-    return config;
-}
-
-static LKMotorConfig_t Motor_LkConfig(LKMotorModel_t model, uint8_t motor_id,
-                                      uint16_t feedback_id, uint16_t zero_point, bool inverse)
-{
-    const LKMotorConfig_t config =
-    {
-        .model = model,
-        .motor_id = motor_id,
-        .feedback_id = feedback_id,
-        .zero_point = zero_point,
-        .inverse = inverse,
-        .control_mode = ARM_LK_CONTROL_MODE,
     };
     return config;
 }
@@ -135,28 +75,36 @@ void Motor_Init(void)
     CanInstance_t *can1 = &can_instances[ARM_CAN1_INDEX];
     CanInstance_t *can2 = &can_instances[ARM_CAN2_INDEX];
 
-    const LKMotorConfig_t j0_config = Motor_LkConfig(ARM_J0_MOTOR_MODEL, ARM_J0_MOTOR_ID,
-                                                     ARM_J0_FEEDBACK_ID, ARM_J0_ZERO_POINT, ARM_J0_INVERSE);
-    const RSMotorConfig_t j1_config = Motor_RsConfig(RS04, ARM_J1_MOTOR_ID, ARM_J1_MASTER_ID,
-                                                     ARM_J1_ZERO_POINT, ARM_J1_INVERSE);
-    const RSMotorConfig_t j2_config = Motor_RsConfig(RS03, ARM_J2_MOTOR_ID, ARM_J2_MASTER_ID,
-                                                     ARM_J2_ZERO_POINT, ARM_J2_INVERSE);
-    const DMMotorConfig_t j3_config = Motor_DmConfig(DM_4340, ARM_J3_MOTOR_ID, ARM_J3_FEEDBACK_ID,
-                                                     ARM_J3_ZERO_POINT, ARM_J3_INVERSE, &s_dmLsbRollB);
-    const DMMotorConfig_t j4_config = Motor_DmConfig(DM_4310, ARM_J4_MOTOR_ID, ARM_J4_FEEDBACK_ID,
-                                                     ARM_J4_ZERO_POINT, ARM_J4_INVERSE, &s_dmLsbPitchF);
-    const DMMotorConfig_t j5_config = Motor_DmConfig(DM_4310, ARM_J5_MOTOR_ID, ARM_J5_FEEDBACK_ID,
-                                                     ARM_J5_ZERO_POINT, ARM_J5_INVERSE, &s_dmLsbRollF);
-    const DMMotorConfig_t gripper_config = Motor_DmConfig(
-        DM_4310, ARM_GRIPPER_MOTOR_ID, ARM_GRIPPER_FEEDBACK_ID,
-        ARM_GRIPPER_ZERO_POINT, ARM_GRIPPER_INVERSE, &s_dmLsbGripper);
+    /* 腰电机参考 gimbal 拨盘：位置速度模式（CAN ID 0x100+ID，8 字节 float 位置 + float 速度），
+     * 使用驱动器原生多圈位置；保护/未使能时任务持续发零位置速度帧取反馈 */
+    const DMMotorConfig_t waist =
+    {
+        .motor_type = DM_6248,
+        .motor_id = ARM_WAIST_MOTOR_ID,
+        .feedback_id = ARM_WAIST_FEEDBACK_ID,
+        .zero_point = ARM_ZERO_POINT_TBD,
+        .inverse = ARM_INVERSE_TBD,
+        .control_mode = MODE_POSITION,
+        .direct_multi_turn = true,
+        .lsb = s_lsbWaist,
+    };
+    const DMMotorConfig_t j0 = Motor_DmConfig(DM_8009, ARM_J0_MOTOR_ID, ARM_J0_FEEDBACK_ID, &s_lsbJ0);
+    const DMMotorConfig_t j1 = Motor_DmConfig(DM_8009, ARM_J1_MOTOR_ID, ARM_J1_FEEDBACK_ID, &s_lsbJ1);
+    const DMMotorConfig_t j2 = Motor_DmConfig(DM_4340, ARM_J2_MOTOR_ID, ARM_J2_FEEDBACK_ID, &s_lsbJ2);
+    const DMMotorConfig_t j3 = Motor_DmConfig(DM_4340, ARM_J3_MOTOR_ID, ARM_J3_FEEDBACK_ID, &s_lsbJ3);
+    const DMMotorConfig_t j4 = Motor_DmConfig(DM_4310, ARM_J4_MOTOR_ID, ARM_J4_FEEDBACK_ID, &s_lsbJ4);
+    const DMMotorConfig_t j5 = Motor_DmConfig(DM_4340, ARM_J5_MOTOR_ID, ARM_J5_FEEDBACK_ID, &s_lsbJ5);
+    const DMMotorConfig_t j6 = Motor_DmConfig(DM_4310, ARM_J6_MOTOR_ID, ARM_J6_FEEDBACK_ID, &s_lsbJ6);
+    const DMMotorConfig_t gripper = Motor_DmConfig(DM_4310, ARM_GRIPPER_MOTOR_ID, ARM_GRIPPER_FEEDBACK_ID, &s_lsbGripper);
 
-    LKMotor_Init(&armJ0Motor, can2->can, &j0_config);
-    RSMotor_Init(&armJ1Motor, can2->can, &j1_config);
-    RSMotor_Init(&armJ2Motor, can2->can, &j2_config);
-    DMMotor_Init(&armJ3Motor, can1->can, &j3_config);
-    DMMotor_Init(&armJ4Motor, can1->can, &j4_config);
-    DMMotor_Init(&armJ5Motor, can1->can, &j5_config);
-    DMMotor_Init(&armGripperMotor, can1->can, &gripper_config);
-    //反馈回调由六轴臂模块在 Arm_Init 里绑到 CAN 实例，这里只创建电机
+    /* CAN2：腰 + J0 + J1；CAN1：J2~J6 + 夹爪（后六个） */
+    DMMotor_Init(&armWaistMotor, can2->can, &waist);
+    DMMotor_Init(&armJ0Motor, can2->can, &j0);
+    DMMotor_Init(&armJ1Motor, can2->can, &j1);
+    DMMotor_Init(&armJ2Motor, can1->can, &j2);
+    DMMotor_Init(&armJ3Motor, can1->can, &j3);
+    DMMotor_Init(&armJ4Motor, can1->can, &j4);
+    DMMotor_Init(&armJ5Motor, can1->can, &j5);
+    DMMotor_Init(&armJ6Motor, can1->can, &j6);
+    DMMotor_Init(&armGripperMotor, can1->can, &gripper);
 }
