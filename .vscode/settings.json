@@ -2,7 +2,7 @@
     "debug.hideSlowPreLaunchWarning": true,
     "debug.showInStatusBar": "never",
     "clangd.arguments": [
-        "--compile-commands-dir=${workspaceFolder}/MDK-ARM/out/dm_mcV610/dm_mcV610"
+      "--compile-commands-dir=${workspaceFolder}/MDK-ARM/out/dm_mcV610/dm_mcV610"
     ],
   "clangd.onConfigChanged": "restart",
   "C_Cpp.intelliSenseEngine": "disabled",
@@ -12,5 +12,9 @@
     "emberprobe.sampleFrequencyHz": 5,
     "emberprobe.cmsisDapQuirk": "enable",
     "emberprobe.adapterSpeedKhz": 1000,
-    "emberprobe.samplingAdapterSpeedKhz": 100
+    "emberprobe.samplingAdapterSpeedKhz": 100,
+    "memory-inspector.addressPadding": "32bit",
+    "memory-inspector.groupings.groupsPerRow": "Autofit",
+    "memory-inspector.groupings.MAUsPerGroup": 4,
+    "memory-inspector.scrollingBehavior": "Auto-Append"
 }

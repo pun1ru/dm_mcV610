@@ -1,1 +1,10 @@
-# Inherit the project configuration from ../.clangd
+CompileFlags:
+  CompilationDatabase: f:\robomaster\dm_mcV610-7axisarm\big7axisarm\MDK-ARM\out\dm_mcV610\dm_mcV610
+
+---
+If:
+  PathMatch: .*\.(c|C|h)$
+CompileFlags:
+  Add:
+    - -include
+    - f:\robomaster\dm_mcV610-7axisarm\big7axisarm\MDK-ARM\out\dm_mcV610\dm_mcV610\compile_macros_c.h
