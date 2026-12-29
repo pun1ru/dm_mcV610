@@ -98,7 +98,7 @@ static void Module_MonitorInit(void)
 #define BIG7AXIS_DIRECTIONS           {-1, -1, 1, 1, 1, 1, 1}
 /* J0~J5 实测 RAW 端点依次：10922~56458，11037~54321，3862~62046，11408~54028，4288~62500，23979~41350。
  * 角度按方向和 PMAX=3.14159 换算，向区间内取至 0.01°。 */
-/* max_vel_dps：规划、位置指令变化率、匀速测试和反馈超速制动共用（deg/s），0 全部不限速。 */
+/* max_vel_dps：规划、位置指令变化率、匀速测试共用（deg/s），0 全部不限速。 */
 /* J0~J5 每周期解析物理角；J6 直接读取驱动器多圈角并扣除零点，断电或丢反馈后由操作者检查线缆。 */
 #define BIG7AXIS_LIMITS               { \
     [ARM_J0] = {.min_deg = -90.95f, .max_deg = 159.18f, .max_vel_dps = 50.0f, .angle_mode = ARM_ANGLE_PHYSICAL}, \
@@ -117,25 +117,25 @@ static void Module_MonitorInit(void)
  * DM 协议 Kp 0..500，Kd 0..5；位置控制必须有可编码的非零 Kd。 */
 #define BIG7AXIS_NATIVE_MIT           1U
 #define BIG7AXIS_MIT_TRACK_VEL        0U
-#define ARM_MIT_GAIN_J0               {20.0f, 1.3f, 100.0f, 12.0f}
-#define ARM_MIT_GAIN_J1               {18.0f, 1.3f, 100.0f, 12.0f}
-#define ARM_MIT_GAIN_J2               {10.0f, 1.0f, 5.0f, 7.0f}
-#define ARM_MIT_GAIN_J3               {12.0f, 1.5f, 5.0f, 7.0f}
-#define ARM_MIT_GAIN_J4               {6.0f, 0.3f, 3.0f, 5.0f}
-#define ARM_MIT_GAIN_J5               {10.0f, 0.2f, 3.0f, 5.0f}
-#define ARM_MIT_GAIN_J6               {3.0f, 0.15f, 3.0f, 5.0f}
+#define ARM_MIT_GAIN_J0               {40.0f, 4.0f, 8.0f, 12.0f}
+#define ARM_MIT_GAIN_J1               {38.0f, 4.0f, 8.0f, 12.0f}
+#define ARM_MIT_GAIN_J2               {13.0f, 1.0f, 5.0f, 7.0f}
+#define ARM_MIT_GAIN_J3               {15.0f, 1.5f, 5.0f, 7.0f}
+#define ARM_MIT_GAIN_J4               {10.0f, 0.5f, 3.0f, 5.0f}
+#define ARM_MIT_GAIN_J5               {15.0f, 0.2f, 5.0f, 5.0f}
+#define ARM_MIT_GAIN_J6               {5.0f, 0.15f, 3.0f, 5.0f}
 
 /* 软件 PID：kp, ki, kd, d_alpha, sum_error_max, 位置力矩限幅, 纯力矩限幅。
  * 两套参数末两项单位均为 N*m，独立限幅，相加为理论预算；0 仅关闭对应通道。
  * 位置限幅 / Kp 得最大误差（MIT 再转度），软件另限 PID 输出；MIT 不约束驱动器 D 项。
- * 纯力矩包括重力、摩擦、外力、速度测试和超速制动，合计后限幅。 */
-#define ARM_GAIN_J0                   {0.35f, 0.0f, 7.0f, 0.0f, 0.0f, 12.0f, 12.0f}
-#define ARM_GAIN_J1                   {0.3f, 0.0f, 8.0f, 0.0f, 0.0f, 12.0f, 12.0f}
-#define ARM_GAIN_J2                   {0.7f, 0.0f, 5.0f, 0.0f, 0.0f, 7.0f, 7.0f}
-#define ARM_GAIN_J3                   {0.7f, 0.0f, 5.0f, 0.0f, 0.0f, 7.0f, 7.0f}
-#define ARM_GAIN_J4                   {0.5f, 0.0f, 5.0f, 0.0f, 0.0f, 5.0f, 5.0f}
-#define ARM_GAIN_J5                   {0.5f, 0.0f, 5.0f, 0.0f, 0.0f, 5.0f, 5.0f}
-#define ARM_GAIN_J6                   {0.5f, 0.0f, 5.0f, 0.0f, 0.0f, 5.0f, 5.0f}
+ * 纯力矩包括重力、摩擦、外力和速度测试，合计后限幅。 */
+#define ARM_GAIN_J0                   {0.35f, 0.0f, 7.0f, 0.0f, 0.0f, 8.0f, 12.0f}
+#define ARM_GAIN_J1                   {0.3f, 0.0f, 8.0f, 0.0f, 0.0f, 8.0f, 12.0f}
+#define ARM_GAIN_J2                   {0.7f, 0.0f, 5.0f, 0.0f, 0.0f, 5.0f, 7.0f}
+#define ARM_GAIN_J3                   {0.7f, 0.0f, 5.0f, 0.0f, 0.0f, 5.0f, 7.0f}
+#define ARM_GAIN_J4                   {0.5f, 0.0f, 5.0f, 0.0f, 0.0f, 3.0f, 5.0f}
+#define ARM_GAIN_J5                   {0.5f, 0.0f, 5.0f, 0.0f, 0.0f, 3.0f, 5.0f}
+#define ARM_GAIN_J6                   {0.5f, 0.0f, 5.0f, 0.0f, 0.0f, 3.0f, 5.0f}
 /* ARM_SPD_TEST 速度 PID（deg/s -> N*m）：字段同上，最后一项不使用。 */
 #define ARM_SPD_GAIN_J0               {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
 #define ARM_SPD_GAIN_J1               {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
@@ -144,15 +144,6 @@ static void Module_MonitorInit(void)
 #define ARM_SPD_GAIN_J4               {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
 #define ARM_SPD_GAIN_J5               {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
 #define ARM_SPD_GAIN_J6               {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
-/* 超速制动 PID（deg/s -> N*m）：kp, ki, kd, d_alpha, sum_error_max, output_max, 保留填 0。
- * 仅超出 max_vel_dps 时叠加反向力矩，计入当前模式的纯力矩限幅。 */
-#define ARM_SPD_LIMIT_GAIN_J0         {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
-#define ARM_SPD_LIMIT_GAIN_J1         {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
-#define ARM_SPD_LIMIT_GAIN_J2         {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
-#define ARM_SPD_LIMIT_GAIN_J3         {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
-#define ARM_SPD_LIMIT_GAIN_J4         {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
-#define ARM_SPD_LIMIT_GAIN_J5         {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
-#define ARM_SPD_LIMIT_GAIN_J6         {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
 
 /* 匀速测试幅值（deg/s），按 J0..J6 排列，方向由 CH1 决定。 */
 #define ARM_SPD_TARGET_DPS            {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
@@ -221,16 +212,6 @@ static void Module_ArmInit(void)
                 [ARM_J4] = ARM_SPD_GAIN_J4,
                 [ARM_J5] = ARM_SPD_GAIN_J5,
                 [ARM_J6] = ARM_SPD_GAIN_J6,
-            },
-            .speed_limit_gain =
-            {
-                [ARM_J0] = ARM_SPD_LIMIT_GAIN_J0,
-                [ARM_J1] = ARM_SPD_LIMIT_GAIN_J1,
-                [ARM_J2] = ARM_SPD_LIMIT_GAIN_J2,
-                [ARM_J3] = ARM_SPD_LIMIT_GAIN_J3,
-                [ARM_J4] = ARM_SPD_LIMIT_GAIN_J4,
-                [ARM_J5] = ARM_SPD_LIMIT_GAIN_J5,
-                [ARM_J6] = ARM_SPD_LIMIT_GAIN_J6,
             },
             .speed_target_dps = ARM_SPD_TARGET_DPS,
             .waist = {.target_deg = ARM_WAIST_TARGET_DEG,
