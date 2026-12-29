@@ -59,7 +59,7 @@ static const LSB s_lsbJ4 =
 static const LSB s_lsbJ5 =
     {-3.14159f, 3.14159f, -30.0f, 30.0f, 0.0f, 500.0f, 0.0f, 5.0f, -10.0f, 10.0f};
 static const LSB s_lsbJ6 =
-    {-3.14159f, 3.14159f, -45.0f, 45.0f, 0.0f, 500.0f, 0.0f, 5.0f, -18.0f, 18.0f};
+    {-12.5664f, 12.5664f, -45.0f, 45.0f, 0.0f, 500.0f, 0.0f, 5.0f, -18.0f, 18.0f};
 static const LSB s_lsbGripper =
     {-3.14159f, 3.14159f, -45.0f, 45.0f, 0.0f, 500.0f, 0.0f, 5.0f, -18.0f, 18.0f};
 
@@ -103,7 +103,8 @@ void Motor_Init(void)
     const DMMotorConfig_t j3 = Motor_DmConfig(DM_4340, ARM_J3_MOTOR_ID, ARM_J3_FEEDBACK_ID, ARM_J3_INVERSE, &s_lsbJ3);
     const DMMotorConfig_t j4 = Motor_DmConfig(DM_4310, ARM_J4_MOTOR_ID, ARM_J4_FEEDBACK_ID, ARM_J4_INVERSE, &s_lsbJ4);
     const DMMotorConfig_t j5 = Motor_DmConfig(DM_4310, ARM_J5_MOTOR_ID, ARM_J5_FEEDBACK_ID, ARM_J5_INVERSE, &s_lsbJ5);
-    const DMMotorConfig_t j6 = Motor_DmConfig(DM_4310, ARM_J6_MOTOR_ID, ARM_J6_FEEDBACK_ID, ARM_J6_INVERSE, &s_lsbJ6);
+    DMMotorConfig_t j6 = Motor_DmConfig(DM_4310, ARM_J6_MOTOR_ID, ARM_J6_FEEDBACK_ID, ARM_J6_INVERSE, &s_lsbJ6);
+    j6.direct_multi_turn = true;
     const DMMotorConfig_t gripper = Motor_DmConfig(DM_4310, ARM_GRIPPER_MOTOR_ID, ARM_GRIPPER_FEEDBACK_ID, ARM_GRIPPER_INVERSE, &s_lsbGripper);
 
     /* CAN2：腰 + J0 + J1；CAN1：J2~J6 + 夹爪（后六个） */

@@ -86,7 +86,7 @@ static void Module_MonitorInit(void)
         {-90.0f, 0.0f, 0.0f, 0.0f}, \
     }
 
-/* 编码器零点 raw：腰 32767，J0 51145，J1 29302，J2 57771，J3 2848，J4 61988，J5 30215，J6 8248。
+/* 编码器零点 raw：腰 32767，J0~J6 见 BIG7AXIS_ZERO_POINTS。
  * θ_offset 见上方 DH 表；方向符号依次：腰 -，J0 -，J1 -，J2~J6 +，夹爪 +。 */
 #define BIG7AXIS_PARAM_TBD            0.0f
 #define BIG7AXIS_ZERO_TBD             0U
@@ -94,29 +94,48 @@ static void Module_MonitorInit(void)
 /* 末端 DH 坐标系 -> TCP：TCP 原点在末端 z 轴 +153 mm；TCP x 轴 = 末端 z 轴，
  * TCP z 轴 = 末端 y 轴，右手系下 TCP y 轴 = 末端 x 轴。 */
 #define BIG7AXIS_END_TO_TCP           {{0.0f, 1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f, 0.0f}, {1.0f, 0.0f, 0.0f, 0.153f}, {0.0f, 0.0f, 0.0f, 1.0f}}
-#define BIG7AXIS_ZERO_POINTS          {51145U, 29302U, 57771U, 2848U, 61988U, 30215U, 8248U}
+#define BIG7AXIS_ZERO_POINTS          {39900U, 16323U, 45823U, 48820U, 13610U, 32767U, 32767U}
 #define BIG7AXIS_DIRECTIONS           {-1, -1, 1, 1, 1, 1, 1}
+/* J0~J5 实测 RAW 端点依次：10922~56458，11037~54321，3862~62046，11408~54028，4288~62500，23979~41350。
+ * 角度按方向和 PMAX=3.14159 换算，向区间内取至 0.01°。 */
 /* max_vel_dps：规划、位置指令变化率、匀速测试和反馈超速制动共用（deg/s），0 全部不限速。 */
-/* J0~J5 每周期解析物理角；J6 按上电圈累计，断电或丢反馈后由操作者检查线缆。 */
+/* J0~J5 每周期解析物理角；J6 直接读取驱动器多圈角并扣除零点，断电或丢反馈后由操作者检查线缆。 */
 #define BIG7AXIS_LIMITS               { \
-    [ARM_J0] = {.min_deg = -80.0f, .max_deg = 170.0f, .max_vel_dps = 50.0f, .angle_mode = ARM_ANGLE_PHYSICAL}, \
-    [ARM_J1] = {.min_deg = -202.0f, .max_deg = 35.0f, .max_vel_dps = 50.0f, .angle_mode = ARM_ANGLE_PHYSICAL}, \
-    [ARM_J2] = {.min_deg = -226.0f, .max_deg = 93.0f, .max_vel_dps = 50.0f, .angle_mode = ARM_ANGLE_PHYSICAL}, \
-    [ARM_J3] = {.min_deg = -202.0f, .max_deg = 28.0f, .max_vel_dps = 50.0f, .angle_mode = ARM_ANGLE_PHYSICAL}, \
-    [ARM_J4] = {.min_deg = -50.0f, .max_deg = 268.0f, .max_vel_dps = 50.0f, .angle_mode = ARM_ANGLE_PHYSICAL}, \
-    [ARM_J5] = {.min_deg = -52.0f, .max_deg = 44.0f, .max_vel_dps = 50.0f, .angle_mode = ARM_ANGLE_PHYSICAL}, \
+    [ARM_J0] = {.min_deg = -90.95f, .max_deg = 159.18f, .max_vel_dps = 50.0f, .angle_mode = ARM_ANGLE_PHYSICAL}, \
+    [ARM_J1] = {.min_deg = -208.73f, .max_deg = 29.03f, .max_vel_dps = 50.0f, .angle_mode = ARM_ANGLE_PHYSICAL}, \
+    [ARM_J2] = {.min_deg = -230.50f, .max_deg = 89.11f, .max_vel_dps = 50.0f, .angle_mode = ARM_ANGLE_PHYSICAL}, \
+    [ARM_J3] = {.min_deg = -205.51f, .max_deg = 6.48203f, .max_vel_dps = 50.0f, .angle_mode = ARM_ANGLE_PHYSICAL}, \
+    [ARM_J4] = {.min_deg = -51.20f, .max_deg = 268.56f, .max_vel_dps = 50.0f, .angle_mode = ARM_ANGLE_PHYSICAL}, \
+    [ARM_J5] = {.min_deg = -48.27f, .max_deg = 47.14f, .max_vel_dps = 50.0f, .angle_mode = ARM_ANGLE_PHYSICAL}, \
     [ARM_J6] = {.min_deg = -360.0f, .max_deg = 360.0f, .max_vel_dps = 50.0f, .angle_mode = ARM_ANGLE_MULTI_TURN, .fixed_multi_limits = true}, \
 }
 
-/* 位置 PID（deg -> N*m）：kp, ki, kd, d_alpha, sum_error_max, output_max, total_output_max
- * 最后一项限制两种模式叠加前馈后的总力矩，填 0 则无力矩输出。 */
-#define ARM_GAIN_J0                   {2.0f, 0.0f, 10.0f, 0.0f, 0.0f, 10.0f, 10.0f}
-#define ARM_GAIN_J1                   {2.0f, 0.0f, 10.0f, 0.0f, 0.0f, 10.0f, 10.0f}
-#define ARM_GAIN_J2                   {1.0f, 0.0f, 5.0f, 0.0f, 0.0f, 5.0f, 5.0f}
-#define ARM_GAIN_J3                   {1.0f, 0.0f, 5.0f, 0.0f, 0.0f, 5.0f, 5.0f}
-#define ARM_GAIN_J4                   {1.0f, 0.0f, 5.0f, 0.0f, 0.0f, 5.0f, 5.0f}
-#define ARM_GAIN_J5                   {1.0f, 0.0f, 5.0f, 0.0f, 0.0f, 5.0f, 5.0f}
-#define ARM_GAIN_J6                   {1.0f, 0.0f, 5.0f, 0.0f, 0.0f, 5.0f, 5.0f}
+/* 0：MCU 位置 PID + MIT 纯力矩帧；1：驱动器原生 MIT 位置 PD + MCU 前馈。
+ * 只替换关节位置环；腰、夹爪、开环力矩和被测速轴不变。原生模式纯力矩限幅只约束 t_ff。
+ * v_des：0 为零速阻尼，1 取限速后目标差分，非实测速度、非限速值。
+ * 每行 {Kp (N*m/rad), Kd (N*m*s/rad), 位置力矩限幅, 纯力矩限幅}。原生模式不回退 MCU 位置 PID；参数无效时无位置保持，前馈仍有效。
+ * DM 协议 Kp 0..500，Kd 0..5；位置控制必须有可编码的非零 Kd。 */
+#define BIG7AXIS_NATIVE_MIT           1U
+#define BIG7AXIS_MIT_TRACK_VEL        0U
+#define ARM_MIT_GAIN_J0               {20.0f, 1.3f, 100.0f, 12.0f}
+#define ARM_MIT_GAIN_J1               {18.0f, 1.3f, 100.0f, 12.0f}
+#define ARM_MIT_GAIN_J2               {10.0f, 1.0f, 5.0f, 7.0f}
+#define ARM_MIT_GAIN_J3               {12.0f, 1.5f, 5.0f, 7.0f}
+#define ARM_MIT_GAIN_J4               {6.0f, 0.3f, 3.0f, 5.0f}
+#define ARM_MIT_GAIN_J5               {10.0f, 0.2f, 3.0f, 5.0f}
+#define ARM_MIT_GAIN_J6               {3.0f, 0.15f, 3.0f, 5.0f}
+
+/* 软件 PID：kp, ki, kd, d_alpha, sum_error_max, 位置力矩限幅, 纯力矩限幅。
+ * 两套参数末两项单位均为 N*m，独立限幅，相加为理论预算；0 仅关闭对应通道。
+ * 位置限幅 / Kp 得最大误差（MIT 再转度），软件另限 PID 输出；MIT 不约束驱动器 D 项。
+ * 纯力矩包括重力、摩擦、外力、速度测试和超速制动，合计后限幅。 */
+#define ARM_GAIN_J0                   {0.35f, 0.0f, 7.0f, 0.0f, 0.0f, 12.0f, 12.0f}
+#define ARM_GAIN_J1                   {0.3f, 0.0f, 8.0f, 0.0f, 0.0f, 12.0f, 12.0f}
+#define ARM_GAIN_J2                   {0.7f, 0.0f, 5.0f, 0.0f, 0.0f, 7.0f, 7.0f}
+#define ARM_GAIN_J3                   {0.7f, 0.0f, 5.0f, 0.0f, 0.0f, 7.0f, 7.0f}
+#define ARM_GAIN_J4                   {0.5f, 0.0f, 5.0f, 0.0f, 0.0f, 5.0f, 5.0f}
+#define ARM_GAIN_J5                   {0.5f, 0.0f, 5.0f, 0.0f, 0.0f, 5.0f, 5.0f}
+#define ARM_GAIN_J6                   {0.5f, 0.0f, 5.0f, 0.0f, 0.0f, 5.0f, 5.0f}
 /* ARM_SPD_TEST 速度 PID（deg/s -> N*m）：字段同上，最后一项不使用。 */
 #define ARM_SPD_GAIN_J0               {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
 #define ARM_SPD_GAIN_J1               {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
@@ -126,7 +145,7 @@ static void Module_MonitorInit(void)
 #define ARM_SPD_GAIN_J5               {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
 #define ARM_SPD_GAIN_J6               {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
 /* 超速制动 PID（deg/s -> N*m）：kp, ki, kd, d_alpha, sum_error_max, output_max, 保留填 0。
- * 仅超出 max_vel_dps 时叠加反向力矩，总限幅取 ARM_GAIN_Jx 的最后一项。 */
+ * 仅超出 max_vel_dps 时叠加反向力矩，计入当前模式的纯力矩限幅。 */
 #define ARM_SPD_LIMIT_GAIN_J0         {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
 #define ARM_SPD_LIMIT_GAIN_J1         {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
 #define ARM_SPD_LIMIT_GAIN_J2         {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}
@@ -179,6 +198,10 @@ static void Module_ArmInit(void)
             .zero_point = BIG7AXIS_ZERO_POINTS,
             .direction = BIG7AXIS_DIRECTIONS,
             .limit = BIG7AXIS_LIMITS,
+            .native_mit = BIG7AXIS_NATIVE_MIT,
+            .mit_track_velocity = BIG7AXIS_MIT_TRACK_VEL,
+            .mit_gain = {ARM_MIT_GAIN_J0, ARM_MIT_GAIN_J1, ARM_MIT_GAIN_J2, ARM_MIT_GAIN_J3,
+                         ARM_MIT_GAIN_J4, ARM_MIT_GAIN_J5, ARM_MIT_GAIN_J6},
             .gain =
             {
                 [ARM_J0] = ARM_GAIN_J0,
