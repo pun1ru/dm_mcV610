@@ -29,38 +29,38 @@
 #define ARM_J4_MOTOR_MODEL            LK_MF4015
 //J0 GM6020，拨码 ID 3，发送 0x1FE，反馈 0x207
 #define ARM_J0_MOTOR_ID               3U
-#define ARM_J0_ZERO_POINT             4108U     // 实测机械零位，编码器 0~8191
-#define ARM_J0_INVERSE                false
+#define ARM_J0_ZERO_POINT             2030U     // module_init.c: ARM_ZERO_J0
+#define ARM_J0_INVERSE                true     // ARM_DIRECTION_J0 = -1
 //J1 DM-J4310，MIT 模式发送 ID 即电机 CAN ID，反馈 ID 是电机的 MST_ID
 #define ARM_J1_MOTOR_ID               0x01U
 #define ARM_J1_FEEDBACK_ID            0x11U
-#define ARM_J1_ZERO_POINT             19268U    // 实测机械零位，MIT 位置原始值 0~65535
+#define ARM_J1_ZERO_POINT             35000U    // module_init.c: ARM_ZERO_J1
 #define ARM_J1_INVERSE                false
 //J2 GM6020，拨码 ID 7，发送 0x2FE，反馈 0x20B
 #define ARM_J2_MOTOR_ID               7U
-#define ARM_J2_ZERO_POINT             6740U     // 实测机械零位，编码器 0~8191
-#define ARM_J2_INVERSE                true
+#define ARM_J2_ZERO_POINT             6800U     // 与 module_init.c 的 ARM_ZERO_J2 一致
+#define ARM_J2_INVERSE                false     // ARM_DIRECTION_J2 = +1
 //J3 DM-J4310，反馈 ID 是电机的 MST_ID
 #define ARM_J3_MOTOR_ID               0x02U
 #define ARM_J3_FEEDBACK_ID            0x12U
-#define ARM_J3_ZERO_POINT             21635U    // 实测机械零位，MIT 位置原始值 0~65535
-#define ARM_J3_INVERSE                false
+#define ARM_J3_ZERO_POINT             5050U     // module_init.c: ARM_ZERO_J3
+#define ARM_J3_INVERSE                true      // ARM_DIRECTION_J3 = -1，反转电流指令
 //J4: after the J4/J6 swap, J4 uses the former J6 motor (MF4015, 0x146).
 #define ARM_J4_MOTOR_ID               6U
 #define ARM_J4_FEEDBACK_ID            (LK_CAN_COMMAND_ID_BASE + ARM_J4_MOTOR_ID)
-#define ARM_J4_ZERO_POINT             36500U    // J4/J6 对调后重新标定（2026-11-01），须与 module_init.c 的 ARM_ZERO_J4 一致
-#define ARM_J4_INVERSE                false     // 沿用原 J4 关节的力矩方向，实机未复核
+#define ARM_J4_ZERO_POINT             35200U    // 与 module_init.c 的 ARM_ZERO_J4 一致
+#define ARM_J4_INVERSE                true     // ARM_DIRECTION_J4 = -1
 //J5 MF4015，0x141
 #define ARM_J5_MOTOR_ID               1U
 #define ARM_J5_FEEDBACK_ID            (LK_CAN_COMMAND_ID_BASE + ARM_J5_MOTOR_ID)
-#define ARM_J5_ZERO_POINT             32676U    // 实测机械零位，编码器 0~65535
-#define ARM_J5_INVERSE                false
+#define ARM_J5_ZERO_POINT             33500U    // 与 module_init.c 的 ARM_ZERO_J5 一致
+#define ARM_J5_INVERSE                false     // ARM_DIRECTION_J5 = +1
 //J6: after the J4/J6 swap, J6 uses the former J4 motor (MF4005, 0x142).
 #define ARM_J6_MOTOR_MODEL            LK_MF4005_25T
 #define ARM_J6_MOTOR_ID               2U
 #define ARM_J6_FEEDBACK_ID            (LK_CAN_COMMAND_ID_BASE + ARM_J6_MOTOR_ID)
 #define ARM_J6_ZERO_POINT             52365U    // J4/J6 对调后重新标定（2026-11-01），须与 module_init.c 的 ARM_ZERO_J6 一致
-#define ARM_J6_INVERSE                true      // 沿用原 J6 关节的力矩方向，实机未复核
+#define ARM_J6_INVERSE                false     // ARM_DIRECTION_J6 = +1
 
 static RMMotorConfig_t Motor_RmConfig(uint8_t motor_id, uint16_t zero_point, bool inverse)
 {

@@ -1,0 +1,3 @@
+# ATK CMSIS-DAP: keep request/response transfers synchronous.
+cmsis_dap.deferred_transfers: false
+frequency: 1000000

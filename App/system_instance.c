@@ -28,6 +28,8 @@ LKMotor_t armJ6Motor;
 Monitor_t systemMonitor;
 Arm_t armInstance;
 Host_t hostInstance;
+B2B_t b2bInstance;
+RemoteController_t remoteController;
 
 /*--------------------------------------task 实例--------------------------------------*/
 /* 顺序与 SystemTaskId_t 一致 */

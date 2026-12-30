@@ -1,5 +1,5 @@
 CompileFlags:
-  CompilationDatabase: e:\rm\7axisArm\Real\DIYcontroller\MDK-ARM\out\dm_mcV610\dm_mcV610
+  CompilationDatabase: f:\robomaster\dm_mcV610-7axisarm\seven_diy\MDK-ARM\out\dm_mcV610\dm_mcV610
 
 ---
 If:
@@ -7,4 +7,4 @@ If:
 CompileFlags:
   Add:
     - -include
-    - e:\rm\7axisArm\Real\DIYcontroller\MDK-ARM\out\dm_mcV610\dm_mcV610\compile_macros_c.h
+    - f:\robomaster\dm_mcV610-7axisarm\seven_diy\MDK-ARM\out\dm_mcV610\dm_mcV610\compile_macros_c.h

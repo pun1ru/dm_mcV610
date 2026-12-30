@@ -99,12 +99,12 @@ void UartTransmitTask(void *argument)
  * 双上拨（左右拨杆都在上挡）-> 保护，七个关节全部发零指令；
  * 左中 + 右下 -> TEST，CH1 增量调整选中关节，CH4 循环切换 J0~J6；
  * 左中 + 右中 -> ARM_IK，CH1~CH3 调位置，CH4 切换后 CH0/CH2/CH3 调姿态；
- * 左上 + 右下 -> HOST，由上位机设定关节目标；
+ * 左上 + 右下 -> 本机 ARM_MASTER，主臂 ARM_SERVANT，跟随七轴角度；
  * 左下 + 右下 -> TRAJ，关节轨迹调试：拨动 CH4 过阈值触发，从当前角规划到固定测试角；
  * 左下 + 右中 -> TRAJ_CART，笛卡尔轨迹调试：拨动 CH4 过阈值触发，末端从进入时的位姿规划到固定测试角的正解位姿；
- * 右拨杆中挡 -> 使能，关节角度环工作，目标默认对齐当前关节角，PID 参数全 0 时不出力；
- * 其余拨杆组合、遥控掉线或没有有效帧 -> 保护。 */
-static void Arm_RcStateSync(Arm_t *arm)
+ * 左上 + 右中 -> 本机 ARM_MASTER，主臂 ARM_ENABLE，不跟随控制器角度；
+ * 离开上述两个遥操档或遥控掉线时，向主臂发送保护。 */
+static RemoteControllerState_t Arm_RcStateSync(Arm_t *arm)
 {
     DT7RecData raw;
     DT7CmdData command;
@@ -119,7 +119,7 @@ static void Arm_RcStateSync(Arm_t *arm)
     {
         Arm_SetRcInput(arm, 0, 0, 0, 0, 0);
         (void)Arm_SetState(arm, ARM_PROTECTED);
-        return;
+        return REMOTE_CONTROLLER_PROTECTED;
     }
 
     Arm_SetRcInput(arm, command.ch0, command.ch1, command.ch2,
@@ -128,26 +128,34 @@ static void Arm_RcStateSync(Arm_t *arm)
     if (command.switch_left == DT7_RC_SW_MID && command.switch_right == DT7_RC_SW_DOWN)
     {
         (void)Arm_SetState(arm, ARM_POS_TEST);
+        return REMOTE_CONTROLLER_PROTECTED;
     }
     else if (command.switch_left == DT7_RC_SW_MID && command.switch_right == DT7_RC_SW_MID)
     {
         (void)Arm_SetState(arm, ARM_IK);
+        return REMOTE_CONTROLLER_PROTECTED;
     }
-    else if (command.switch_left == DT7_RC_SW_UP && command.switch_right == DT7_RC_SW_DOWN)
+    else if (command.switch_left == DT7_RC_SW_UP &&
+             (command.switch_right == DT7_RC_SW_MID || command.switch_right == DT7_RC_SW_DOWN))
     {
-        (void)Arm_SetState(arm, ARM_HOST);
+        if (!Arm_SetState(arm, ARM_MASTER)) return REMOTE_CONTROLLER_PROTECTED;
+        return command.switch_right == DT7_RC_SW_MID ? REMOTE_CONTROLLER_FREE
+                                                     : REMOTE_CONTROLLER_SERVANT;
     }
     else if (command.switch_left == DT7_RC_SW_DOWN && command.switch_right == DT7_RC_SW_DOWN)
     {
         (void)Arm_SetState(arm, ARM_TRAJ);
+        return REMOTE_CONTROLLER_PROTECTED;
     }
     else if (command.switch_left == DT7_RC_SW_DOWN && command.switch_right == DT7_RC_SW_MID)
     {
         (void)Arm_SetState(arm, ARM_TRAJ_CART);
+        return REMOTE_CONTROLLER_PROTECTED;
     }
     else
     {
         (void)Arm_SetState(arm, command.switch_right == DT7_RC_SW_MID ? ARM_ENABLE : ARM_PROTECTED);
+        return REMOTE_CONTROLLER_PROTECTED;
     }
 }
 
@@ -162,8 +170,10 @@ void ArmTask(void *argument)
     for (;;)
     {
         Monitor_CycleBegin(arm_heartbeat);
-        Arm_RcStateSync(&armInstance);
+        const RemoteControllerState_t remote_requested = Arm_RcStateSync(&armInstance);
         Arm_Run(&armInstance);
+        RemoteController_Run(&remoteController, &armInstance,
+                             BSP_Timer_GetTickMs(), remote_requested);
         Monitor_CycleEnd(arm_heartbeat);
         Monitor_Heartbeat(arm_heartbeat);
         vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(TASK_ARM_PERIOD_MS));

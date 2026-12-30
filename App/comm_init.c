@@ -102,13 +102,7 @@ void Comm_ProcessCanTransmit(void)
 
     while (ready != NULL) {
         if (xQueueReceive(ready, &frame, 0U) == pdPASS) {
-            if (frame.extended != 0U) {
-                (void)BSP_CAN_SendExtended(frame.can, frame.id, frame.data,
-                                           frame.length);
-            } else {
-                (void)BSP_CAN_SendStandard(frame.can, (uint16_t)frame.id,
-                                       frame.data, frame.length);
-            }
+            (void)BSP_CAN_SendFrame(&frame);
         }
         ready = xQueueSelectFromSet(transmit_can_queues, 0U);//读空就退出
     }

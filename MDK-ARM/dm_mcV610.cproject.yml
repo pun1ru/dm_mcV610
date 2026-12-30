@@ -10,11 +10,14 @@ project:
         fpu: dp
       add-path:
         - ../Core/Inc
-        - ../LibSE/BSP/CAN
-        - ../LibSE/BSP/SPI
-        - ../LibSE/BSP/PWM
-        - ../LibSE/BSP/UART
-        - ../LibSE/BSP/DWT
+        - ../LibSE/BSP
+        - ../LibSE/BSP/STM32H7
+        - ../LibSE/BSP/STM32H7/CAN
+        - ../LibSE/BSP/STM32H7/SPI
+        - ../LibSE/BSP/STM32H7/PWM
+        - ../LibSE/BSP/STM32H7/UART
+        - ../LibSE/BSP/STM32H7/Timer
+        - ../LibSE/BSP/STM32H7/GPIO
         - ../LibSE/Drivers/Buzzer
         - ../LibSE/Drivers/WS2812
         - ../LibSE/Drivers/Bmi088
@@ -33,10 +36,13 @@ project:
         - ../LibSE/Algorithm/Process/kalman_filter
         - ../LibSE/Algorithm/Process/ekf
         - ../LibSE/Algorithm/INS/Madgwick
-        - ../LibSE/Algorithm/Kinematics
+        - ../LibSE/Algorithm/Kinematics/Arm
+        - ../LibSE/Algorithm/Dynamics/Arm
         - ../LibSE/Module/INS
         - ../LibSE/Module/Gimbal
         - ../LibSE/Module/Arm
+        - ../LibSE/Module/B2B
+        - ../LibSE/Module/Station
         - ../LibSE/Module/Debug
         - ../LibSE/Module/Host
         - ../LibSE/Module/Shooter
@@ -110,21 +116,21 @@ project:
         - file: ../LibSE/Algorithm/Control/PID/pid.h
         - file: ../LibSE/Algorithm/INS/Madgwick/Madgwick.c
         - file: ../LibSE/Algorithm/INS/Madgwick/Madgwick.h
-        - file: ../LibSE/Algorithm/Kinematics/dh.c
-        - file: ../LibSE/Algorithm/Kinematics/dh.h
-        - file: ../LibSE/Algorithm/Kinematics/ik_srs7.c
-        - file: ../LibSE/Algorithm/Kinematics/ik_srs7.h
-        - file: ../LibSE/Algorithm/Kinematics/ik_analytic.c
-        - file: ../LibSE/Algorithm/Kinematics/ik_analytic.h
-        - file: ../LibSE/Algorithm/Kinematics/ik_analytic6.c
-        - file: ../LibSE/Algorithm/Kinematics/ik_analytic6.h
-        - file: ../LibSE/Algorithm/Kinematics/kin_config.h
-        - file: ../LibSE/Algorithm/Kinematics/ik_numeric.c
-        - file: ../LibSE/Algorithm/Kinematics/ik_numeric.h
-        - file: ../LibSE/Algorithm/Kinematics/traj_joint.c
-        - file: ../LibSE/Algorithm/Kinematics/traj_joint.h
-        - file: ../LibSE/Algorithm/Kinematics/traj_cartesian.c
-        - file: ../LibSE/Algorithm/Kinematics/traj_cartesian.h
+        - file: ../LibSE/Algorithm/Kinematics/Arm/dh.c
+        - file: ../LibSE/Algorithm/Kinematics/Arm/dh.h
+        - file: ../LibSE/Algorithm/Kinematics/Arm/ik_srs7.c
+        - file: ../LibSE/Algorithm/Kinematics/Arm/ik_srs7.h
+        - file: ../LibSE/Algorithm/Kinematics/Arm/ik_analytic.c
+        - file: ../LibSE/Algorithm/Kinematics/Arm/ik_analytic.h
+        - file: ../LibSE/Algorithm/Kinematics/Arm/ik_analytic6.c
+        - file: ../LibSE/Algorithm/Kinematics/Arm/ik_analytic6.h
+        - file: ../LibSE/Algorithm/Kinematics/Arm/kin_config.h
+        - file: ../LibSE/Algorithm/Kinematics/Arm/ik_numeric.c
+        - file: ../LibSE/Algorithm/Kinematics/Arm/ik_numeric.h
+        - file: ../LibSE/Algorithm/Kinematics/Arm/traj_joint.c
+        - file: ../LibSE/Algorithm/Kinematics/Arm/traj_joint.h
+        - file: ../LibSE/Algorithm/Kinematics/Arm/traj_cartesian.c
+        - file: ../LibSE/Algorithm/Kinematics/Arm/traj_cartesian.h
         - file: ../LibSE/Algorithm/Math/algorism.c
         - file: ../LibSE/Algorithm/Math/algorism.h
         - file: ../LibSE/Algorithm/Math/arm_matrix.h
@@ -132,21 +138,26 @@ project:
         - file: ../LibSE/Algorithm/Process/ekf/ekf_quaternion.h
         - file: ../LibSE/Algorithm/Process/kalman_filter/kalman_filter.c
         - file: ../LibSE/Algorithm/Process/kalman_filter/kalman_filter.h
+        - file: ../LibSE/Algorithm/Dynamics/Arm/tcp_force.c
+        - file: ../LibSE/Algorithm/Dynamics/Arm/tcp_force6.c
+        - file: ../LibSE/Algorithm/Dynamics/Arm/tcp_force7.c
     - group: LibSE/BSP
       files:
-        - file: ../LibSE/BSP/CAN/CAN_driver.c
-        - file: ../LibSE/BSP/CAN/CAN_driver.h
-        - file: ../LibSE/BSP/DWT/bsp_dwt.c
-        - file: ../LibSE/BSP/DWT/bsp_dwt.h
-        - file: ../LibSE/BSP/PWM/bsp_pwm.c
-        - file: ../LibSE/BSP/PWM/bsp_pwm.h
-        - file: ../LibSE/BSP/SPI/bsp_spi.h
-        - file: ../LibSE/BSP/UART/uart_driver.c
-        - file: ../LibSE/BSP/UART/uart_driver.h
-        - file: ../LibSE/BSP/UART/vofa_justfloat.c
-        - file: ../LibSE/BSP/UART/vofa_justfloat.h
-        - file: ../LibSE/BSP/UART/vofa_uart.c
-        - file: ../LibSE/BSP/UART/vofa_uart.h
+        - file: ../LibSE/BSP/STM32H7/CAN/CAN_driver.c
+        - file: ../LibSE/BSP/STM32H7/CAN/CAN_driver.h
+        - file: ../LibSE/BSP/STM32H7/Timer/bsp_timer.c
+        - file: ../LibSE/BSP/STM32H7/Timer/bsp_timer.h
+        - file: ../LibSE/BSP/STM32H7/PWM/bsp_pwm.c
+        - file: ../LibSE/BSP/STM32H7/PWM/bsp_pwm.h
+        - file: ../LibSE/BSP/STM32H7/SPI/bsp_spi.h
+        - file: ../LibSE/BSP/STM32H7/GPIO/bsp_gpio.c
+        - file: ../LibSE/BSP/STM32H7/GPIO/bsp_gpio.h
+        - file: ../LibSE/BSP/STM32H7/UART/uart_driver.c
+        - file: ../LibSE/BSP/STM32H7/UART/uart_driver.h
+        - file: ../LibSE/BSP/STM32H7/UART/vofa_justfloat.c
+        - file: ../LibSE/BSP/STM32H7/UART/vofa_justfloat.h
+        - file: ../LibSE/BSP/STM32H7/UART/vofa_uart.c
+        - file: ../LibSE/BSP/STM32H7/UART/vofa_uart.h
     - group: LibSE/Drivers
       files:
         - file: ../LibSE/Drivers/Bmi088/bmi088_driver.c
@@ -191,6 +202,10 @@ project:
         - file: ../LibSE/Module/INS/ins.h
         - file: ../LibSE/Module/Gimbal/gimbal.c
         - file: ../LibSE/Module/Gimbal/gimbal.h
+        - file: ../LibSE/Module/B2B/b2b.c
+        - file: ../LibSE/Module/B2B/b2b.h
+        - file: ../LibSE/Module/B2B/b2b_arm.c
+        - file: ../LibSE/Module/B2B/b2b_arm.h
         - file: ../LibSE/Module/Arm/arm.c
         - file: ../LibSE/Module/Arm/arm.h
         - file: ../LibSE/Module/Arm/arm_dynamics.c
@@ -201,6 +216,8 @@ project:
         - file: ../LibSE/Module/Arm/arm_kinematics.h
         - file: ../LibSE/Module/Arm/arm_ik.c
         - file: ../LibSE/Module/Arm/arm_ik.h
+        - file: ../LibSE/Module/Arm/arm_auto.c
+        - file: ../LibSE/Module/Arm/arm_auto.h
         - file: ../LibSE/Module/Shooter/shooter.c
         - file: ../LibSE/Module/Shooter/shooter.h
         - file: ../LibSE/Module/Stir/stir.c
@@ -234,6 +251,8 @@ project:
         - file: ../App/motor_init.c
         - file: ../App/module_init.h
         - file: ../App/module_init.c
+        - file: ../App/remote_controller.h
+        - file: ../App/remote_controller.c
     - group: Application/User/Core
       misc:
         - C-CPP:

@@ -76,22 +76,22 @@ static void Module_MonitorInit(void)
         {0.0f, 0.0f, 0.0f, 1.0f},     \
     }
 //根据你定义的坐标系的编码器零点，默认为x轴朝向一致的编码器值
-#define ARM_ZERO_J0                   4108U
-#define ARM_ZERO_J1                   19268U
-#define ARM_ZERO_J2                   6740U
-#define ARM_ZERO_J3                   21635U
-#define ARM_ZERO_J4                   36500U    // J4/J6 对调后重新标定（2026-11-01）
-#define ARM_ZERO_J5                   32676U
-#define ARM_ZERO_J6                   52365U    // J4/J6 对调后重新标定（2026-11-01）
+#define ARM_ZERO_J0                   2030U  // +90° 时读数 2030，方向为 +1，零点 = 2030 - 2048 + 8192
+#define ARM_ZERO_J1                   35000U // +90° 时读数 35000，方向为 +1，零点 = 35000 - 16384
+#define ARM_ZERO_J2                   6800U
+#define ARM_ZERO_J3                   5050U // -90° 时读数 5050，方向为 -1，按 MIT ±π 映射回绕，零点 = 5050 - 16384 + 65535
+#define ARM_ZERO_J4                   35200U    // 
+#define ARM_ZERO_J5                   33500U
+#define ARM_ZERO_J6                   52365U    // 
 //关节 +q 方向相对编码器计数方向的符号：+1 正向转编码器增大
 //只影响观测角的正负
-#define ARM_DIRECTION_J0              1
+#define ARM_DIRECTION_J0              (-1)
 #define ARM_DIRECTION_J1              1
-#define ARM_DIRECTION_J2              (-1)
-#define ARM_DIRECTION_J3              1
+#define ARM_DIRECTION_J2              1
+#define ARM_DIRECTION_J3              (-1)
 #define ARM_DIRECTION_J4              1         // 对调后沿用原 J4 关节的方向，实机未复核
 #define ARM_DIRECTION_J5              1
-#define ARM_DIRECTION_J6              (-1)      // 对调后沿用原 J6 关节的方向，实机未复核
+#define ARM_DIRECTION_J6              1     // 对调后沿用原 J6 关节的方向，实机未复核
 //关节工作区间
 #define ARM_LIMIT_J0                  {(-90.0f), 90.0f, 60.0f}
 #define ARM_LIMIT_J1                  {(-20.0f), 175.0f, 60.0f}
@@ -113,7 +113,7 @@ static void Module_MonitorInit(void)
 #define ARM_GAIN_J6                   {0.003f, 0.0f, 0.012f, 0.0f, 0.0f, 0.05f, 0.05f}
 
 //重力补偿
-#define ARM_GRAVITY_ENABLE            1U        //0：不计算，也不会有任何前馈
+#define ARM_GRAVITY_ENABLE            0U        //0：不计算，也不会有任何前馈
 #define ARM_GRAVITY_USE_BETA          1U        //1：用 12 维 beta（正式控制）；0：用 28 维 pi（核对用）
 //前馈符号相对 dU/dq：+1 同号；若实测悬停时关节往重力方向塌，把它改成 -1（只在 Arm_GravityUpdate 里乘一次）
 #define ARM_GRAVITY_SIGN              1
@@ -321,9 +321,23 @@ static void Module_HostInit(void)
 }
 
 /*--------------------------------------入口--------------------------------------*/
+/* B2B 主板，CAN3 对机械臂板：先于 CAN 启动绑定接收，供 RemoteController 发送 */
+static void Module_B2BInit(void)
+{
+    const B2BConfig_t config = {
+        .can = &can_instances[SYSTEM_CAN3_INDEX],
+        .role = B2B_ROLE_CHASSIS,
+        .param = B2B_ParamDefault(),
+    };
+    const bool bound = B2B_Init(&b2bInstance, &config);
+    configASSERT(bound);
+    RemoteController_Init(&remoteController, &b2bInstance);
+}
+
 void Module_Init(void)
 {
     Module_MonitorInit();
     Module_ArmInit();
+    Module_B2BInit();
     Module_HostInit();
 }

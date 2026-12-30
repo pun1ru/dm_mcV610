@@ -4,8 +4,10 @@
 #include "CAN_driver.h"
 #include "DMMotor.h"
 #include "arm.h"
+#include "b2b.h"
 #include "host.h"
 #include "LKMotor.h"
+#include "remote_controller.h"
 #include "RSMotor.h"
 #include "RMMotor.h"
 #include "monitor.h"
@@ -64,6 +66,8 @@ extern LKMotor_t armJ6Motor;    /* after swap: MF4005 */
 extern Monitor_t systemMonitor;
 extern Arm_t armInstance;
 extern Host_t hostInstance;
+extern B2B_t b2bInstance;
+extern RemoteController_t remoteController;
 
 /*--------------------------------------task 实例--------------------------------------*/
 /* 参与心跳监控的任务，值即 monitorTasks（module_init.c）的下标
