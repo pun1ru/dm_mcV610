@@ -6,7 +6,7 @@
 /* 整机接线模式：单板由本地 DT7 控制；双板仅由 CAN3 底盘控制，断链保护。 */
 #define ARM_BOARD_SINGLE  1U
 #define ARM_BOARD_DUAL    2U
-#define ARM_BOARD_MODE    ARM_BOARD_SINGLE
+#define ARM_BOARD_MODE    ARM_BOARD_DUAL
 
 #if ARM_BOARD_MODE != ARM_BOARD_SINGLE && ARM_BOARD_MODE != ARM_BOARD_DUAL
 #error "Invalid ARM_BOARD_MODE"
